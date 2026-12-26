@@ -147,6 +147,7 @@ final class KeyboardTests {
     let letters = keyboardHeight
     controller.toggle()
     await wait()
+    await wait(until: { keyboardHeight == letters })
     expect("the pages are on the screen", field.inputView?.window != nil, true)
     expect("as tall as the letters", keyboardHeight, letters)
     controller.toggle()
@@ -182,6 +183,7 @@ final class KeyboardTests {
       if onItsSide { expect("fewer than two rows are out of sight", hidden < 2 * 48, true) }
       if UIDevice.current.userInterfaceIdiom == .pad { expect("every row is in sight", hidden <= 0, true) }
     }
+    await wait(until: { keyboardHeight == upright })
     expect("as tall as the letters again", keyboardHeight, upright)
     controller.toggle()
     await wait()
@@ -198,6 +200,7 @@ final class KeyboardTests {
     let letters = keyboardHeight
     controller.toggle()
     await wait()
+    await wait(until: { keyboardHeight == letters })
     expect("as tall as letters without a strip", keyboardHeight, letters)
     controller.toggle()
     await wait()
@@ -287,6 +290,12 @@ final class KeyboardTests {
   }
 
   private func wait() async { try? await Task.sleep(for: .milliseconds(700)) }
+
+  /// For what iOS settles in more than one step, five seconds at most. The first time the pages open on iOS 26.2, they
+  /// learn about the strip above them only then, and GitHub's computers can take longer than a moment for that.
+  private func wait(until hasSettled: () -> Bool) async {
+    for _ in 0..<50 where !hasSettled() { try? await Task.sleep(for: .milliseconds(100)) }
+  }
 
   private func text(of field: any KeyboardField) -> String {
     field.textRange(from: field.beginningOfDocument, to: field.endOfDocument).flatMap { field.text(in: $0) } ?? ""
