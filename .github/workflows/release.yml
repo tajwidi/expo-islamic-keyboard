@@ -1,6 +1,6 @@
 name: Release
 
-# Puts a version on npm when its tag is pushed. npm refuses it while package.json says "private".
+# Puts a version on npm when its tag is pushed.
 on:
   push:
     tags: ['v*']
@@ -32,4 +32,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm publish
+      # The first version went up by hand, so its tag finds it there.
+      - name: Publish, unless npm has this version
+        run: test -n "$(npm view "$(node -p "const p = require('./package.json'); p.name + '@' + p.version")" version 2>/dev/null)" || npm publish

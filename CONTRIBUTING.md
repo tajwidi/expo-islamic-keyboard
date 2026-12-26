@@ -53,8 +53,8 @@ Swift is formatted with `xcrun swift-format format --in-place --configuration .s
 
 For those who look after the package:
 
-1. Write what changed in [CHANGELOG.md](CHANGELOG.md). Before the first version on npm, also take `"private": true` out of `package.json` and put `npx expo install @tajwidi/expo-islamic-keyboard` in the README's two install steps.
+1. Write what changed in [CHANGELOG.md](CHANGELOG.md).
 2. Run `npm version minor`, or `patch` when nothing was added.
 3. Run `git push --follow-tags`. GitHub runs the checks again and puts the version on npm.
 
-The very first version goes up by hand, with `npm publish`, because npm only lets you name a trusted publisher for a package that exists. Do that next, in the package's settings on npm: this repository, the workflow `release.yml`, and publishing allowed.
+npm trusts the workflow `release.yml` of this repository (the package's settings on npm, under Trusted Publisher), so there is no token to keep.

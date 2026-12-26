@@ -1,8 +1,7 @@
 {
   "name": "@tajwidi/expo-islamic-keyboard",
   "version": "0.1.0",
-  "private": true,
-  "description": "A bar over the iOS keyboard with ﷺ in one tap, and pages of honorifics, phrases and Arabic letters. For any TextInput in an Expo app.",
+  "description": "A bar over the iOS keyboard with ﷺ in one tap, and pages of honorifics, phrases and Arabic letters. For any React Native TextInput in an Expo app.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "files": [
@@ -25,12 +24,15 @@
   },
   "keywords": [
     "expo",
+    "expo-module",
     "react-native",
     "ios",
     "keyboard",
+    "islamic-keyboard",
     "input-accessory-view",
     "arabic",
     "islam",
+    "islamic",
     "muslim",
     "honorifics",
     "transliteration"
@@ -42,7 +44,7 @@
   "bugs": {
     "url": "https://github.com/tajwidi/expo-islamic-keyboard/issues"
   },
-  "homepage": "https://github.com/tajwidi/expo-islamic-keyboard#readme",
+  "homepage": "https://tajwidi.app/open-source/islamic-keyboard",
   "author": "Ordinary Nerds, L.L.C. (https://ordinarynerds.com)",
   "license": "MIT",
   "publishConfig": {

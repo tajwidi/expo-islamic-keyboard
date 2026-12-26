@@ -9,6 +9,8 @@
 
 A bar over the iOS keyboard that writes ﷺ in one tap. It works on any React Native `TextInput` in an Expo app, and its keys have names in 13 languages. There is no Android version yet.
 
+[Try it in your browser](https://tajwidi.app/open-source/islamic-keyboard).
+
 The plus at the end of the bar swaps the letters for three pages:
 
 | Page      | Keys                                                                                                                         |
@@ -19,7 +21,7 @@ The plus at the end of the bar swaps the letters for three pages:
 
 The bar also has the letters for writing Arabic words in Latin script: ā ī ū ʿ ʾ ḥ ṣ ḍ ṭ ẓ.
 
-[SOURCES.md](SOURCES.md) lists every text with its meaning and the book it was taken from.
+[SOURCES.md](SOURCES.md) lists every text with its meaning and where it was taken from.
 
 ## Demo
 
@@ -29,13 +31,9 @@ https://github.com/user-attachments/assets/38fcf1a1-b766-4a12-bac8-cc954e881e08
 
 ## Install
 
-The package isn't on npm yet. Until then, install it from here:
-
 ```sh
-npm install github:tajwidi/expo-islamic-keyboard
+npx expo install @tajwidi/expo-islamic-keyboard
 ```
-
-pnpm only does that when `@tajwidi/expo-islamic-keyboard` is in the `onlyBuiltDependencies` of your `pnpm-workspace.yaml`.
 
 Then build your app again. The keyboard is native code, so it doesn't run in Expo Go. There's nothing to add to your app config. A React Native app without Expo needs [Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) first. It needs Xcode 26 to build, and shows on iOS 17 or later. Your app can support older versions: there, a field keeps the phone's own keyboard.
 
@@ -122,8 +120,7 @@ Paste this into Claude Code, Codex, Cursor or another coding agent, from your ap
 ```text
 Add the package @tajwidi/expo-islamic-keyboard to this Expo app. It puts a bar with ﷺ over the iOS keyboard.
 
-1. Run `npm install github:tajwidi/expo-islamic-keyboard`, or the same with the package manager
-   this app uses.
+1. Run `npx expo install @tajwidi/expo-islamic-keyboard`.
 2. Put one <IslamicKeyboard /> from it near the root of the app.
 3. Give inputAccessoryViewID="islamic-keyboard" to the text fields where people write sentences:
    notes, comments, messages, posts. Leave out fields for a search, an email address, a password
