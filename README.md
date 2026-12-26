@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/keyboard-dark.gif" />
-    <img src="assets/keyboard-light.gif" width="320" alt="A note being written on an iPhone. The bar over the keyboard writes ﷺ, then its pages of honorifics, phrases and Arabic letters open." />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tajwidi/expo-islamic-keyboard/main/assets/keyboard-dark.gif" />
+    <img src="https://raw.githubusercontent.com/tajwidi/expo-islamic-keyboard/main/assets/keyboard-light.gif" width="320" alt="A note being written on an iPhone. The bar over the keyboard writes ﷺ, then its pages of honorifics, phrases and Arabic letters open." />
   </picture>
 </p>
 
