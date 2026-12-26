@@ -32,10 +32,18 @@ jobs:
       - run: npm test
 
   ios:
-    name: Swift on an iPhone simulator
+    name: Swift in the simulator (${{ matrix.runner }})
     # A Mac costs ten times the minutes of Linux in a private repository: there it only runs when it's asked for.
     if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+          # It still has iOS 18, but the Xcode it starts with is too old for the glass of iOS 26.
+          - runner: macos-15
+            xcode: /Applications/Xcode_26.3.app
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,11 +53,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - if: matrix.xcode
+        run: sudo xcode-select -s "${{ matrix.xcode }}"
       - run: xcrun swift-format lint --strict --configuration .swift-format --recursive ios test/ios
       - run: npm ci
-      - name: Start a simulator
+      # The iPhone 16e is among the lowest with Face ID, so its pages have the least room.
+      - name: Test on the oldest and the newest iOS here
         run: |
-          device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device"
-      - run: npm run test:ios
+          for ios in $(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version | split(".") | map(tonumber)) | .[0, -1].identifier'); do
+            echo "$ios"
+            device=$(xcrun simctl create Keyboard "iPhone 16e" "$ios")
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device" > /dev/null
+            npm run -s test:ios -- "$device"
+            xcrun simctl shutdown "$device"
+          done

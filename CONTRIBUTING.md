@@ -6,7 +6,7 @@ What you send in is published under the package's [MIT license](LICENSE).
 
 - **An Android version.** The keys are plain data, the same for both systems. What's missing is a view that draws them above the keyboard and writes into the field.
 - **Reading the names on the keys** in your own language: see [Correct a translation](#correct-a-translation).
-- **Trying what we couldn't**: iOS 17 and 18, a hardware keyboard, the iPad's small floating keyboard.
+- **Trying what we couldn't**: an iPhone in your hand, iOS 17, a hardware keyboard, the iPad's small floating keyboard.
 
 Tell us in an issue before you start on something big, so that two people don't build the same thing.
 

@@ -26,4 +26,4 @@ xcrun simctl install "$device" "$app"
 xcrun simctl launch --console-pty --terminate-running-process "$device" expo.modules.islamickeyboard.tests \
   </dev/null | tr -d '\r' | tee "$work/log" | grep -E '^(ok|FAILED|passed)' || true
 xcrun simctl uninstall "$device" expo.modules.islamickeyboard.tests
-grep -q '^passed: all' "$work/log"
+grep -qx 'passed: all' "$work/log"

@@ -140,7 +140,7 @@ Add the package @tajwidi/expo-islamic-keyboard to this Expo app. It puts a bar w
 - **In fields that aren't a React Native `TextInput`**, such as a SwiftUI field from `@expo/ui` or an editor in a web view.
 - **Together with a toolbar of your own**: iOS gives a field one accessory view, so a field with your `InputAccessoryView` can't have this bar too.
 
-We built it with Expo SDK 58 and tested it on iOS 26.5, in the iPhone and iPad simulators.
+We built it with Expo SDK 58 and tried it on iOS 26.5, in the iPhone and iPad simulators. The tests of its Swift code also pass on iOS 18.5 and 26.2.
 
 ## What it writes
 
