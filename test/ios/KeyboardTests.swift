@@ -53,6 +53,7 @@ final class KeyboardTests {
     kind = ""
     await turns()
     await losesStrip()
+    await losesSuggestions()
     await moves()
     print(failures == 0 ? "passed: all" : "passed: all but \(failures)")
   }
@@ -202,6 +203,30 @@ final class KeyboardTests {
     await wait()
   }
 
+  /// A field without autocorrection has no suggestions over its letters, so its pages are lower.
+  private func losesSuggestions() async {
+    many.resignFirstResponder()
+    many.autocorrectionType = .no
+    many.spellCheckingType = .no
+    await wait()
+    many.becomeFirstResponder()
+    await wait()
+    for page in english.pages where page.kind == .words {
+      controller.state.choose(page)
+      controller.toggle()
+      await wait()
+      if many.window!.safeAreaInsets.bottom > 0 {
+        expect("without suggestions, every row of \(page.id) is in sight", hidden <= 0, true)
+      } else {
+        // An iPhone SE has no room for them all.
+        expect(
+          "without suggestions, the last row in sight of \(page.id) is cut through", (0.4...0.8).contains(cut), true)
+      }
+      controller.toggle()
+      await wait()
+    }
+  }
+
   private func moves() async {
     one.becomeFirstResponder()
     controller.attach(to: one)
@@ -241,13 +266,24 @@ final class KeyboardTests {
       - bar.convert(bar.bounds, to: screen.coordinateSpace).maxY
   }
 
-  /// How far one has to scroll to see the whole page.
-  private var hidden: CGFloat {
+  private var page: UIScrollView? {
     func scrollView(in view: UIView) -> UIScrollView? {
       view as? UIScrollView ?? view.subviews.lazy.compactMap(scrollView).first
     }
-    guard let page = many.inputView.flatMap(scrollView) else { return .infinity }
+    return many.inputView.flatMap(scrollView)
+  }
+
+  /// How far one has to scroll to see the whole page.
+  private var hidden: CGFloat {
+    guard let page else { return .infinity }
     return page.contentSize.height - page.bounds.height
+  }
+
+  /// How much of the last row in sight shows, when a page of five rows scrolls.
+  private var cut: CGFloat {
+    guard let page else { return 0 }
+    let row = (page.contentSize.height - Metrics.fade + Metrics.gap) / 5
+    return (page.bounds.height / row).truncatingRemainder(dividingBy: 1)
   }
 
   private func wait() async { try? await Task.sleep(for: .milliseconds(700)) }

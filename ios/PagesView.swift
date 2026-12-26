@@ -92,6 +92,15 @@ private struct PageView: View {
     (room.height + Metrics.gap) / CGFloat(max(count, 1)) - Metrics.gap
   }
 
+  /// The height of a line when the page scrolls. The last one in sight is always cut through: if it were whole, the page
+  /// would seem to end there.
+  private func scrollingHeight(in room: CGSize) -> CGFloat {
+    let inSight = room.height / (Metrics.scrollingRow + Metrics.gap)
+    let whole = inSight.rounded(.down)
+    let part = min(max(inSight - whole, 0.5), 0.75)
+    return room.height / (whole + part) - Metrics.gap
+  }
+
   private var lowest: CGFloat { page.kind == .letters ? Metrics.letterRow : Metrics.wordRow }
 
   var body: some View {
@@ -107,7 +116,7 @@ private struct PageView: View {
               // A last row on its own keeps the width of those above.
               if line.count < lines[0].count { Color.clear.frame(maxWidth: .infinity) }
             }
-            .frame(height: fits ? shared : Metrics.scrollingRow)
+            .frame(height: fits ? shared : scrollingHeight(in: room.size))
           }
         }
         .padding(.horizontal, Metrics.gap)
@@ -171,6 +180,7 @@ private struct KeyFace: View {
   let fonts: KeyboardFonts
   let look: Look
 
+  // In a low row the Arabic gives way, never the caption: for many it's the only part they can read.
   var body: some View {
     VStack(spacing: 1) {
       switch look {
@@ -181,11 +191,11 @@ private struct KeyFace: View {
         ArabicShape(key.face, font: .systemFont(ofSize: 48, weight: .medium), size: 28, alignment: .baseline)
           .padding(.vertical, 5)
       case .sign:
-        ArabicShape(key.face, font: fonts.arabic, size: 21).frame(height: 25)
+        ArabicShape(key.face, font: fonts.arabic, size: 21).frame(minHeight: 20, maxHeight: 25)
       case .phrase:
         // Without a caption, the phrase has the room of both.
-        ArabicShape(key.face, font: fonts.arabic, size: key.caption == nil ? 22 : 17, alignment: .baseline)
-          .frame(height: key.caption == nil ? 35 : 27)
+        ArabicShape(key.face, font: fonts.arabic, size: key.caption == nil ? 22 : 17, alignment: .words)
+          .frame(minHeight: 20, maxHeight: key.caption == nil ? 35 : 27)
       }
       if let caption = key.caption {
         Text(caption)
@@ -194,9 +204,10 @@ private struct KeyFace: View {
           .lineLimit(1)
           .minimumScaleFactor(0.75)
           .fixedSize(horizontal: false, vertical: true)
-          .frame(height: 13)
+          .frame(height: 12)
       }
     }
     .padding(.horizontal, 3)
+    .padding(.vertical, 1)
   }
 }

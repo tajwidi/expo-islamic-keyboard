@@ -10,8 +10,10 @@ struct ArabicShape: Shape {
   enum Alignment {
     /// The ink in the middle, for a sign or a mark.
     case ink
-    /// On a shared line with the keys beside it, for words.
+    /// On a shared line with the keys beside it, for a mark on its circle.
     case baseline
+    /// On a shared line and at one size with the keys beside it, for words.
+    case words
   }
 
   private let outline: CGPath
@@ -33,7 +35,9 @@ struct ArabicShape: Shape {
   func path(in rect: CGRect) -> Path {
     let box = outline.boundingBoxOfPath
     guard !box.isNull, box.width > 0, box.height > 0 else { return Path() }
-    let scale = min(scale, rect.width / box.width, rect.height / box.height)
+    // Words are made smaller together: each counts as tall as a line of vowelled words, 1.58 em.
+    let height = alignment == .words ? max(box.height, em * 1.58) : box.height
+    let scale = min(scale, rect.width / box.width, rect.height / height)
     let half = rect.height / scale / 2
     // 0.27 em above the baseline is the middle of a line of vowelled words. It gives way to marks that need the room.
     let middle = alignment == .ink ? box.midY : min(max(em * 0.27, box.maxY - half), box.minY + half)
