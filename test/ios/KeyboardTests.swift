@@ -216,7 +216,7 @@ final class KeyboardTests {
       controller.toggle()
       await wait()
       if many.window!.safeAreaInsets.bottom > 0 {
-        expect("without suggestions, every row of \(page.id) is in sight", hidden <= 0, true)
+        expect("without suggestions, no part of \(page.id) is out of sight", max(hidden, 0), 0)
       } else {
         // An iPhone SE has no room for them all.
         expect(

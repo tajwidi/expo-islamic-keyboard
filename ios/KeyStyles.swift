@@ -9,7 +9,7 @@ enum Metrics {
   static let barMargin: CGFloat = 8
   /// The lowest a row of words may be: with it, five fit on an iPhone with Face ID that shows no suggestions above its
   /// letters. Where the rows of a page can't all have it, the page scrolls.
-  static let wordRow: CGFloat = 37
+  static let wordRow: CGFloat = 35
   /// The lowest a row of letters may be: as low as iOS's own with the iPhone on its side.
   static let letterRow: CGFloat = 32
   /// About the height of a row on a page that scrolls.

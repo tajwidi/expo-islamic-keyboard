@@ -46,9 +46,22 @@ final class PagesContainer: UIInputView, UIInputViewAudioFeedback {
   /// How much room iOS's letters take under the bar, with the screen upright (`false`) and on its side (`true`).
   private var letters: [Bool: CGFloat] = [:]
   private var wasOnItsSide = false
-  /// The part of that room which stays iOS's own: an iPad keeps a strip with undo and paste above the pages too.
+  /// The part of that room which stays iOS's own. An iPad keeps a strip with undo and paste above the pages too, and an
+  /// iPhone with iOS 26.2 a low one with nothing in it.
   var strip: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 55 : 0 {
-    didSet { if strip != oldValue { invalidateIntrinsicContentSize() } }
+    didSet {
+      guard strip != oldValue else { return }
+      top?.constant = margin
+      invalidateIntrinsicContentSize()
+    }
+  }
+  private var top: NSLayoutConstraint?
+
+  /// Above the keys. The keyboard of iOS 26 has round corners, which they stay clear of. Where an iPhone leaves a strip
+  /// above the pages, that does it already.
+  private var margin: CGFloat {
+    guard #available(iOS 26.0, *) else { return Metrics.gap }
+    return UIDevice.current.userInterfaceIdiom == .pad ? 12 : max(12 - strip, 0)
   }
 
   var enableInputClicksWhenVisible: Bool { true }
@@ -93,10 +106,12 @@ final class PagesContainer: UIInputView, UIInputViewAudioFeedback {
     addSubview(content)
     let bottom = content.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor)
     bottom.priority = .defaultHigh
+    let top = content.topAnchor.constraint(equalTo: topAnchor, constant: margin)
+    self.top = top
     NSLayoutConstraint.activate([
       content.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
       content.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
-      content.topAnchor.constraint(equalTo: topAnchor),
+      top,
       bottom,
       // An iPhone with a home button has no safe area there: the keys stay off the screen's edge.
       content.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -4),

@@ -20,8 +20,6 @@ struct PagesView: View {
       bottomRow
     }
     .foregroundStyle(.primary)
-    // Clear of the round corners of iOS 26's keyboard.
-    .padding(.top, 12)
   }
 
   private var bottomRow: some View {
