@@ -21,6 +21,12 @@ The bar also has the letters for writing Arabic words in Latin script: ā ī ū 
 
 [SOURCES.md](SOURCES.md) lists every text with its meaning and the book it was taken from.
 
+## Demo
+
+Everything it does, in about a minute. The typing is sped up.
+
+https://github.com/user-attachments/assets/38fcf1a1-b766-4a12-bac8-cc954e881e08
+
 ## Install
 
 The package isn't on npm yet. Until then, install it from here:
