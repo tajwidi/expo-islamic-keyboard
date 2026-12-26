@@ -1,5 +1,5 @@
 {
-  "name": "expo-islamic-keyboard",
+  "name": "@tajwidi/expo-islamic-keyboard",
   "version": "0.1.0",
   "private": true,
   "description": "A bar over the iOS keyboard with ﷺ in one tap, and pages of honorifics, phrases and Arabic letters. For any TextInput in an Expo app.",
@@ -45,6 +45,9 @@
   "homepage": "https://github.com/tajwidi/expo-islamic-keyboard#readme",
   "author": "Ordinary Nerds, L.L.C. (https://ordinarynerds.com)",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "expo": "*",
     "react": "*",

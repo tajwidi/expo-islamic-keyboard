@@ -19,7 +19,7 @@ export const isIslamicKeyboardAvailable = NativeKeyboard !== null;
 // Not in a test: there is no native code there, and nothing is wrong.
 if (process.env.NODE_ENV === 'development' && Platform.OS === 'ios' && !native) {
   console.warn(
-    "expo-islamic-keyboard isn't in this build, so fields have the phone's own keyboard. Build the app again. It can't run in Expo Go."
+    "@tajwidi/expo-islamic-keyboard isn't in this build, so fields have the phone's own keyboard. Build the app again. It can't run in Expo Go."
   );
 }
 

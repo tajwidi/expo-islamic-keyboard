@@ -1,4 +1,9 @@
-import { islamicLayout, IslamicKeyboard, LANGUAGES, type Language } from 'expo-islamic-keyboard';
+import {
+  islamicLayout,
+  IslamicKeyboard,
+  LANGUAGES,
+  type Language,
+} from '@tajwidi/expo-islamic-keyboard';
 import { useMemo, useState } from 'react';
 import { PlatformColor, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 

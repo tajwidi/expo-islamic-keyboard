@@ -17,7 +17,7 @@ final class IslamicKeyboardView: ExpoView {
       keyboard?.setLayout(try JSONDecoder().decode(KeyboardLayout.self, from: Data(json.utf8)))
     } catch {
       keyboard?.setLayout(nil)
-      log.error("expo-islamic-keyboard can't read its layout: \(error)")
+      log.error("@tajwidi/expo-islamic-keyboard can't read its layout: \(error)")
     }
   }
 

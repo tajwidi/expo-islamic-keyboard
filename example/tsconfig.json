@@ -3,7 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "expo-islamic-keyboard": ["../src/index"]
+      "@tajwidi/expo-islamic-keyboard": ["../src/index"]
     }
   }
 }

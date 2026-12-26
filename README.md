@@ -1,4 +1,4 @@
-# expo-islamic-keyboard
+# @tajwidi/expo-islamic-keyboard
 
 <p align="center">
   <picture>
@@ -29,14 +29,14 @@ The package isn't on npm yet. Until then, install it from here:
 npm install github:tajwidi/expo-islamic-keyboard
 ```
 
-pnpm only does that when `expo-islamic-keyboard` is in the `onlyBuiltDependencies` of your `pnpm-workspace.yaml`.
+pnpm only does that when `@tajwidi/expo-islamic-keyboard` is in the `onlyBuiltDependencies` of your `pnpm-workspace.yaml`.
 
 Then build your app again. The keyboard is native code, so it doesn't run in Expo Go. There's nothing to add to your app config. A React Native app without Expo needs [Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) first. It needs Xcode 26 to build, and shows on iOS 17 or later. Your app can support older versions: there, a field keeps the phone's own keyboard.
 
 ## Use
 
 ```tsx
-import { IslamicKeyboard } from 'expo-islamic-keyboard';
+import { IslamicKeyboard } from '@tajwidi/expo-islamic-keyboard';
 import { TextInput } from 'react-native';
 
 export function Note() {
@@ -58,7 +58,7 @@ The keys write the way typing does: `onChangeText`, `maxLength` and undo keep wo
 The keys are named in the phone's language. If your app has its own language setting, pass a layout in that language:
 
 ```tsx
-import { islamicLayout, IslamicKeyboard } from 'expo-islamic-keyboard';
+import { islamicLayout, IslamicKeyboard } from '@tajwidi/expo-islamic-keyboard';
 
 const french = islamicLayout('fr');
 
@@ -114,7 +114,7 @@ The package also exports `LANGUAGES`, the codes of the 13 languages, and `isIsla
 Paste this into Claude Code, Codex, Cursor or another coding agent, from your app's folder:
 
 ```text
-Add the package expo-islamic-keyboard to this Expo app. It puts a bar with ﷺ over the iOS keyboard.
+Add the package @tajwidi/expo-islamic-keyboard to this Expo app. It puts a bar with ﷺ over the iOS keyboard.
 
 1. Run `npm install github:tajwidi/expo-islamic-keyboard`, or the same with the package manager
    this app uses.
