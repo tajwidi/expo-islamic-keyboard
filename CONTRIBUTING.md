@@ -2,6 +2,14 @@
 
 What you send in is published under the package's [MIT license](LICENSE).
 
+## What would help most
+
+- **An Android version.** The keys are plain data, the same for both systems. What's missing is a view that draws them above the keyboard and writes into the field.
+- **Reading the names on the keys** in your own language: see [Correct a translation](#correct-a-translation).
+- **Trying what we couldn't**: iOS 17 and 18, a hardware keyboard, the iPad's small floating keyboard.
+
+Tell us in an issue before you start on something big, so that two people don't build the same thing.
+
 ## Correct a text
 
 The texts are in [`src/texts.ts`](src/texts.ts), and [SOURCES.md](SOURCES.md) shows where each one comes from. To change one or add one:
@@ -45,6 +53,6 @@ Swift is formatted with `xcrun swift-format format --in-place --configuration .s
 
 For those who look after the package:
 
-1. Write what changed in [CHANGELOG.md](CHANGELOG.md).
+1. Write what changed in [CHANGELOG.md](CHANGELOG.md). Before the first version on npm, also take `"private": true` out of `package.json` and put `npx expo install expo-islamic-keyboard` in the README's two install steps.
 2. Run `npm version minor`, or `patch` when nothing was added.
 3. Run `git push --follow-tags`. GitHub runs the checks again and puts the version on npm.

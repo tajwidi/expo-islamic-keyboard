@@ -1,0 +1,16 @@
+name: An idea
+description: A key, a language or something else the keyboard could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do with it?
+      description: Tell us what you'd be writing, and in what kind of app.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: For a new honorific or phrase, where can we read it?
+      description: A book with its volume and page, or a link.

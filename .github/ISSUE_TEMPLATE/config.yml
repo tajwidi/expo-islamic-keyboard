@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/tajwidi/expo-islamic-keyboard/security
+    about: Privately, please, so we can fix it before others read about it.

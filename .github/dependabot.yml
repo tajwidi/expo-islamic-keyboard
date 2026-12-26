@@ -22,6 +22,9 @@ updates:
       - dependency-name: react-native
       - dependency-name: '@types/react'
       - dependency-name: typescript
+      # A new major version needs a person: `@types/node` follows the Node we support, ESLint waits for Expo's config.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       npm:
         patterns: ['*']

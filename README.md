@@ -23,9 +23,13 @@ The bar also has the letters for writing Arabic words in Latin script: ā ī ū 
 
 ## Install
 
+The package isn't on npm yet. Until then, install it from here:
+
 ```sh
-npx expo install expo-islamic-keyboard
+npm install github:tajwidi/expo-islamic-keyboard
 ```
+
+pnpm only does that when `expo-islamic-keyboard` is in the `onlyBuiltDependencies` of your `pnpm-workspace.yaml`.
 
 Then build your app again. The keyboard is native code, so it doesn't run in Expo Go. There's nothing to add to your app config. A React Native app without Expo needs [Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) first. It needs Xcode 26 to build, and shows on iOS 17 or later. Your app can support older versions: there, a field keeps the phone's own keyboard.
 
@@ -112,7 +116,8 @@ Paste this into Claude Code, Codex, Cursor or another coding agent, from your ap
 ```text
 Add the package expo-islamic-keyboard to this Expo app. It puts a bar with ﷺ over the iOS keyboard.
 
-1. Run `npx expo install expo-islamic-keyboard`.
+1. Run `npm install github:tajwidi/expo-islamic-keyboard`, or the same with the package manager
+   this app uses.
 2. Put one <IslamicKeyboard /> from it near the root of the app.
 3. Give inputAccessoryViewID="islamic-keyboard" to the text fields where people write sentences:
    notes, comments, messages, posts. Leave out fields for a search, an email address, a password
@@ -143,7 +148,9 @@ It's a view inside your app, so nobody has to add it in Settings or allow it ful
 
 ## Contribute
 
-If a text or a translation is wrong, please [tell us](https://github.com/tajwidi/expo-islamic-keyboard/issues/new?template=text.yml). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to correct one yourself and how to run the example.
+If a text or a translation is wrong, please [tell us](https://github.com/tajwidi/expo-islamic-keyboard/issues/new?template=text.yml). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to correct one yourself, how to run the example and what would help most. An Android version is at the top of that list.
+
+Questions go into [an issue](https://github.com/tajwidi/expo-islamic-keyboard/issues) too. [SUPPORT.md](SUPPORT.md) says what to expect from us.
 
 ## Credits
 
