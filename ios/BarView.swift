@@ -1,0 +1,217 @@
+import SwiftUI
+
+/// The bar above the keyboard: ﷺ at its start, more keys beside it, and at its end the button that opens the pages. While
+/// they're open, their names take the keys' place. What a layout doesn't have, the bar doesn't show: it can be ﷺ alone.
+@available(iOS 17.0, *)
+struct BarView: View {
+  let layout: KeyboardLayout
+  let fonts: KeyboardFonts
+  let state: KeyboardState
+  weak var actions: KeyboardActions?
+
+  @Namespace private var selection
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    GlassGroup {
+      HStack(spacing: 8) {
+        first
+        if layout.bar.keys.isEmpty && !state.isOpen {
+          Spacer(minLength: 0)
+        } else {
+          middle.glass(.capsule)
+        }
+        if !layout.pages.isEmpty { toggle }
+      }
+    }
+    .foregroundStyle(.primary)
+    .padding(.horizontal, 10)
+    .padding(.vertical, Metrics.barMargin)
+  }
+
+  private var first: some View {
+    Button {
+      actions?.write(layout.first, as: .words)
+    } label: {
+      ArabicShape(layout.first.face, font: fonts.arabic, size: 27)
+        .frame(width: 58, height: Metrics.bar)
+    }
+    .buttonStyle(BarKeyStyle { actions?.click() })
+    .glass(.capsule)
+    .named(layout.first)
+  }
+
+  private var middle: some View {
+    ZStack {
+      if state.isOpen {
+        pageNames.transition(.swap)
+      } else {
+        keys.transition(.swap)
+      }
+    }
+    .frame(height: Metrics.bar)
+    .animation(.easeOut(duration: 0.2), value: state.isOpen)
+  }
+
+  private var keys: some View {
+    ScrollView(.horizontal) {
+      HStack(spacing: 0) {
+        ForEach(layout.bar.keys) { key in
+          Button {
+            actions?.write(key, as: layout.bar.kind)
+          } label: {
+            face(of: key)
+              .containerRelativeFrame(.horizontal) { room, _ in width(in: room) }
+              .frame(height: Metrics.bar)
+          }
+          .buttonStyle(BarKeyStyle { actions?.click() })
+          .named(key)
+        }
+      }
+      .padding(.horizontal, Self.inset)
+    }
+    .scrollIndicators(.hidden)
+    // The keys fade out under the round ends.
+    .mask {
+      HStack(spacing: 0) {
+        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 14)
+        Color.black
+        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 14)
+      }
+    }
+  }
+
+  private static let inset: CGFloat = 6
+
+  /// The keys share the room. When they don't all fit, the last one in sight is always cut at 0.7 of its width, on every
+  /// iPhone: that shows there are more.
+  private func width(in room: CGFloat) -> CGFloat {
+    let least: CGFloat = layout.bar.kind == .words ? 48 : 37
+    let shared = (room - 2 * Self.inset) / CGFloat(max(layout.bar.keys.count, 1))
+    if shared >= least { return shared }
+    let row = room - Self.inset
+    let cut: CGFloat = 0.7
+    return row / (max(1, (row / least - cut).rounded(.down)) + cut)
+  }
+
+  @ViewBuilder
+  private func face(of key: KeyboardLayout.Key) -> some View {
+    if layout.bar.kind == .words {
+      ArabicShape(key.face, font: fonts.arabic, size: 25).padding(.horizontal, 4)
+    } else if let capital = key.capital {
+      Text(state.isCapital ? capital : key.face).font(.system(size: 21))
+    } else {
+      // ʿ and ʾ are small marks at the top of a line. On a key they're drawn larger, in the middle.
+      ArabicShape(key.face, font: .systemFont(ofSize: 48, weight: .light), size: 40)
+    }
+  }
+
+  /// All names at one size, the largest at which they fit side by side.
+  private var pageNames: some View {
+    ViewThatFits(in: .horizontal) {
+      ForEach([15, 14, 13, 12], id: \.self) { size in pageNames(size) }
+    }
+  }
+
+  private func pageNames(_ size: CGFloat) -> some View {
+    let selected = state.page(of: layout)?.id
+    return SharedWidths {
+      ForEach(layout.pages) { page in
+        Button {
+          state.choose(page)
+        } label: {
+          Text(page.title)
+            .font(fonts.words(size))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+              if page.id == selected {
+                Capsule().fill(.primary.opacity(0.09)).padding(4).matchedGeometryEffect(id: "selected", in: selection)
+              }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(page.id == selected ? .isSelected : [])
+      }
+    }
+    .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0), value: selected)
+  }
+
+  /// A plus opens the pages, a keyboard brings the letters back.
+  private var toggle: some View {
+    Button {
+      actions?.toggle()
+    } label: {
+      Image(systemName: state.isOpen ? "keyboard" : "plus")
+        .font(.system(size: state.isOpen ? 18 : 21, weight: .light))
+        .contentTransition(.symbolEffect(.replace))
+        .animation(.easeOut(duration: 0.2), value: state.isOpen)
+        .frame(width: Metrics.bar, height: Metrics.bar)
+    }
+    .buttonStyle(BarKeyStyle { actions?.click() })
+    .glass(.circle)
+    .accessibilityLabel(state.isOpen ? layout.names.close : layout.names.open)
+  }
+}
+
+/// Side by side: each as wide as it needs to be, and what room is left shared out equally.
+private struct SharedWidths: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+    return CGSize(
+      width: proposal.width ?? ideal.map(\.width).reduce(0, +),
+      height: proposal.height ?? ideal.map(\.height).max() ?? 0)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+    let extra = (bounds.width - ideal.reduce(0, +)) / CGFloat(max(ideal.count, 1))
+    var x = bounds.minX
+    for (view, width) in zip(subviews, ideal) {
+      view.place(
+        at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width + extra, height: bounds.height))
+      x += width + extra
+    }
+  }
+}
+
+extension AnyTransition {
+  /// Two things that change places: the old one is gone before the new one can be read.
+  fileprivate static var swap: AnyTransition {
+    .asymmetric(
+      insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.06)),
+      removal: .opacity.animation(.easeOut(duration: 0.08)))
+  }
+}
+
+private struct GlassGroup<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    if #available(iOS 26.0, *) {
+      GlassEffectContainer(spacing: 8) { content }
+    } else {
+      content
+    }
+  }
+}
+
+private enum GlassShape { case capsule, circle }
+
+extension View {
+  /// Liquid Glass on iOS 26, and before it the material that iOS's bars were made of.
+  @ViewBuilder
+  fileprivate func glass(_ shape: GlassShape) -> some View {
+    let shape: AnyShape = shape == .circle ? AnyShape(.circle) : AnyShape(.capsule)
+    if #available(iOS 26.0, *) {
+      clipShape(shape).glassEffect(.regular.interactive(), in: shape)
+    } else {
+      clipShape(shape)
+        .background(.regularMaterial, in: shape)
+        .overlay(shape.stroke(.primary.opacity(0.08), lineWidth: 0.5))
+    }
+  }
+}

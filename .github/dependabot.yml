@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directories: [/, /example]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    # `npx expo install --fix` moves these, together with the SDK.
+    ignore:
+      - dependency-name: expo
+      - dependency-name: react
+      - dependency-name: react-native
+      - dependency-name: '@types/react'
+      - dependency-name: typescript
+    groups:
+      npm:
+        patterns: ['*']

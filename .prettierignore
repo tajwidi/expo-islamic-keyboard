@@ -1,0 +1,5 @@
+build
+example/ios
+example/.expo
+package-lock.json
+SOURCES.md

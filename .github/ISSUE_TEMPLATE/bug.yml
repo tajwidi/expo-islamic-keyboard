@@ -1,0 +1,27 @@
+name: Something doesn't work
+description: The keyboard doesn't come up, writes the wrong thing or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A screenshot or a recording says a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The code around the text field
+      description: The `IslamicKeyboard` and the `TextInput`, with their props.
+      render: tsx
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: This package, Expo SDK, iOS, and the iPhone or iPad.
+      placeholder: 0.1.0, SDK 58, iOS 26.5, iPhone 16 Pro
+    validations:
+      required: true

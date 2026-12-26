@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Islamic Keyboard",
+    "slug": "expo-islamic-keyboard-example",
+    "version": "1.0.0",
+    "platforms": ["ios"],
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "expo.modules.islamickeyboard.example",
+      "supportsTablet": true
+    },
+    "experiments": {
+      "autolinkingModuleResolution": true
+    }
+  }
+}

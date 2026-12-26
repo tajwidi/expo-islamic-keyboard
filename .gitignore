@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+build/
+*.tgz
+
+# Expo makes these again (npx expo run:ios)
+.expo/
+example/ios/
+example/android/
+
+# Xcode
+xcuserdata/
+DerivedData/

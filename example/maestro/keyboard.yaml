@@ -1,0 +1,35 @@
+# Writes with the keyboard in both fields: `maestro test example/maestro/keyboard.yaml`, with the example app open in a
+# simulator whose language is English.
+appId: expo.modules.islamickeyboard.example
+---
+- launchApp
+- tapOn: Note
+- inputText: Muhammad
+- tapOn: .*The Prophet
+- assertVisible:
+    id: note
+    text: Muhammad ﷺ
+- assertVisible: 10 of 280 characters
+- tapOn: Islamic keyboard
+- tapOn: .*A Companion, her
+- tapOn: Phrases
+- tapOn: .*In shāʾa llāh
+- tapOn: Arabic
+- assertVisible: Space
+- tapOn: Back to the letters
+# Another language while the note is being written in: its keys come to the note, not to the first field.
+- tapOn: fr
+- tapOn: .*Le Prophète
+- assertVisible:
+    id: note
+    text: .*ﷺ.*ﷺ
+- tapOn: en
+- tapOn:
+    id: title
+- inputText: The Prophet
+- tapOn:
+    text: .*The Prophet
+    index: 1
+- assertVisible:
+    id: title
+    text: The Prophet ﷺ

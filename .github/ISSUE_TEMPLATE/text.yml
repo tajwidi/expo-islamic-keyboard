@@ -1,0 +1,24 @@
+name: A text is wrong
+description: The Arabic, its meaning, how it's said, or a name in one of the 13 languages
+labels: [text]
+body:
+  - type: input
+    id: key
+    attributes:
+      label: Which key?
+      description: Its page and what it shows, for example "Blessings, A Companion, her".
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it be?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where can we read that?
+      description: For Arabic or a meaning, a book with its volume and page, or a link. For a translation, tell us if it's your own language.
+    validations:
+      required: true

@@ -1,0 +1,275 @@
+import UIKit
+
+/// Limits a field's length in its delegate, as React Native's `maxLength` does.
+private final class MaxLength: NSObject, UITextViewDelegate, UITextFieldDelegate {
+  var most = 1000
+
+  func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    allows(view.text, range, text)
+  }
+
+  func textField(_ field: UITextField, shouldChangeCharactersIn range: NSRange, replacementString text: String) -> Bool
+  {
+    allows(field.text, range, text)
+  }
+
+  private func allows(_ old: String?, _ range: NSRange, _ new: String) -> Bool {
+    (old ?? "").utf16.count - range.length + new.utf16.count <= most
+  }
+}
+
+@MainActor
+final class KeyboardTests {
+  private let one: UITextField
+  private let many: UITextView
+  /// Turns the screen on its side, or upright again.
+  private let turn: (Bool) -> Void
+  private let limit = MaxLength()
+  private let controller = KeyboardController()
+  private let english = layout("en")
+  private var failures = 0
+  private var kind = ""
+
+  init(one: UITextField, many: UITextView, turn: @escaping (Bool) -> Void) {
+    self.one = one
+    self.many = many
+    self.turn = turn
+    one.delegate = limit
+    many.delegate = limit
+  }
+
+  func run() async {
+    expect("the typeface is found", KeyboardFonts(nil).arabic.fontName, "ScheherazadeNew-Regular")
+    controller.setLayout(english)
+    // An iPad gives no field the focus while the app is still opening.
+    await wait()
+    for field in [one, many] as [any KeyboardField] {
+      kind = field is UITextField ? "one line: " : "many lines: "
+      await appears(on: field)
+      writes(in: field)
+      await opens(on: field)
+      await comesBack(to: field)
+    }
+    kind = ""
+    await turns()
+    await losesStrip()
+    await moves()
+    print(failures == 0 ? "passed: all" : "passed: all but \(failures)")
+  }
+
+  // MARK: - Tests
+
+  private func appears(on field: any KeyboardField) async {
+    controller.attach(to: field)
+    field.becomeFirstResponder()
+    await wait()
+    expect("the bar is on the screen", field.inputAccessoryView?.window != nil, true)
+    controller.detach()
+    await wait()
+    expect("and gone when it's taken off", field.inputAccessoryView == nil, true)
+    // As when a field takes the focus first and the keyboard comes after it.
+    controller.attach(to: field)
+    await wait()
+    expect("it comes to a field that is being written in", field.inputAccessoryView?.window != nil, true)
+  }
+
+  private func writes(in field: any KeyboardField) {
+    let sign = english.first
+    set("Muhammad", in: field)
+    controller.write(sign, as: .words)
+    expect("a space goes before a word", text(of: field), "Muhammad \u{fdfa}")
+    field.undoManager?.undo()
+    expect("it can be undone", text(of: field), "Muhammad")
+    field.undoManager?.redo()
+    expect("and done again", text(of: field), "Muhammad \u{fdfa}")
+
+    for (before, after) in [
+      ("Muhammad ", "Muhammad \u{fdfa}"), ("(", "(\u{fdfa}"), ("“", "“\u{fdfa}"), ("", "\u{fdfa}"),
+    ] {
+      set(before, in: field)
+      controller.write(sign, as: .words)
+      expect("no space after “\(before)”", text(of: field), after)
+    }
+
+    set("Hello", in: field)
+    limit.most = 6
+    controller.write(sign, as: .words)
+    expect("nothing goes over maxLength", text(of: field), "Hello")
+    limit.most = 7
+    controller.write(sign, as: .words)
+    expect("and what fits goes in", text(of: field), "Hello \u{fdfa}")
+    limit.most = 1000
+
+    var changes = 0
+    let observer = NotificationCenter.default.addObserver(
+      forName: type(of: field).didChange, object: field, queue: nil
+    ) { _ in MainActor.assumeIsolated { changes += 1 } }
+    controller.write(sign, as: .words)
+    NotificationCenter.default.removeObserver(observer)
+    expect("one key is one change", changes, 1)
+
+    set("abc def", in: field)
+    select(4, 3, in: field)
+    controller.write(sign, as: .words)
+    expect("a selection is replaced", text(of: field), "abc \u{fdfa}")
+
+    set("", in: field)
+    field.setMarkedText("\u{304b}", selectedRange: NSRange(location: 1, length: 0))
+    controller.write(sign, as: .words)
+    expect("a word being composed is kept", text(of: field), "\u{304b} \u{fdfa}")
+
+    let her = key("raḍiya llāhu ʿanhā")
+    set("Aisha", in: field)
+    controller.write(her, as: .words)
+    expect("another honorific is written in words", text(of: field), "Aisha \(her.writes ?? "")")
+
+    set("", in: field)
+    controller.write(key("ā"), as: .letters)
+    controller.write(key("ā"), as: .letters)
+    expect("a sentence begins with a capital", text(of: field), "Āā")
+    set("One. two", in: field)
+    expect("no capital after a word", controller.state.isCapital, false)
+    select(5, 0, in: field)
+    expect("a capital where a sentence begins", controller.state.isCapital, true)
+    select(8, 0, in: field)
+    expect("and none again", controller.state.isCapital, false)
+
+    set("x", in: field)
+    controller.write(key("\u{671}"), as: .letters)
+    expect("a letter gets no space", text(of: field), "x\u{671}")
+    controller.delete()
+    controller.space()
+    expect("delete and space", text(of: field), "x ")
+  }
+
+  private func opens(on field: any KeyboardField) async {
+    let letters = keyboardHeight
+    controller.toggle()
+    await wait()
+    expect("the pages are on the screen", field.inputView?.window != nil, true)
+    expect("as tall as the letters", keyboardHeight, letters)
+    controller.toggle()
+    await wait()
+    expect("the letters come back", field.inputView == nil, true)
+    controller.toggle()
+    await wait()
+    field.resignFirstResponder()
+    await wait()
+    expect("a field that is left goes back to the letters", field.inputView == nil && !controller.state.isOpen, true)
+    expect("and keeps its bar", field.inputAccessoryView != nil, true)
+  }
+
+  /// React Native empties a text view when it's unmounted, and may use it again.
+  private func comesBack(to field: any KeyboardField) async {
+    field.inputAccessoryView = nil
+    field.becomeFirstResponder()
+    controller.attach(to: field)
+    await wait()
+    expect("a field that is used again gets its bar again", field.inputAccessoryView?.window != nil, true)
+  }
+
+  private func turns() async {
+    let upright = keyboardHeight
+    controller.toggle()
+    await wait()
+    for onItsSide in [true, false] {
+      turn(onItsSide)
+      await wait()
+      await wait()
+      expect("nothing covers the pages \(onItsSide ? "on its side" : "upright again")", (gap ?? -1) >= 0, true)
+      // Where the page is wide, its rows stand two by two if they'd be too low one under the other.
+      if onItsSide { expect("fewer than two rows are out of sight", hidden < 2 * 48, true) }
+      if UIDevice.current.userInterfaceIdiom == .pad { expect("every row is in sight", hidden <= 0, true) }
+    }
+    expect("as tall as the letters again", keyboardHeight, upright)
+    controller.toggle()
+    await wait()
+  }
+
+  /// An iPad has a strip above the letters and the pages, unless the app takes it away from a field.
+  private func losesStrip() async {
+    many.inputAssistantItem.leadingBarButtonGroups = []
+    many.inputAssistantItem.trailingBarButtonGroups = []
+    many.resignFirstResponder()
+    await wait()
+    many.becomeFirstResponder()
+    await wait()
+    let letters = keyboardHeight
+    controller.toggle()
+    await wait()
+    expect("as tall as letters without a strip", keyboardHeight, letters)
+    controller.toggle()
+    await wait()
+  }
+
+  private func moves() async {
+    one.becomeFirstResponder()
+    controller.attach(to: one)
+    await wait()
+    expect("the bar moves to another field", one.inputAccessoryView?.window != nil, true)
+    expect("and leaves the one before", many.inputAccessoryView == nil, true)
+    controller.setLayout(Self.layout("ar"))
+    await wait()
+    expect("other keys take its place", one.inputAccessoryView?.window != nil, true)
+    controller.toggle()
+    await wait()
+    expect("in Arabic too", one.inputView?.window != nil, true)
+    controller.detach()
+    await wait()
+    expect("and all of it goes", one.inputView == nil && one.inputAccessoryView == nil, true)
+  }
+
+  // MARK: - Help
+
+  private static func layout(_ language: String) -> KeyboardLayout {
+    let file = Bundle.main.url(forResource: language, withExtension: "json")!
+    return try! JSONDecoder().decode(KeyboardLayout.self, from: Data(contentsOf: file))
+  }
+
+  private func key(_ id: String) -> KeyboardLayout.Key {
+    (english.bar.keys + english.pages.flatMap { $0.groups.flatMap(\.keys) }).first { $0.id == id }!
+  }
+
+  private var keyboardHeight: CGFloat {
+    guard let bar = controller.bar, let window = bar.window else { return 0 }
+    return window.bounds.height - bar.convert(bar.bounds, to: window).maxY
+  }
+
+  private var gap: CGFloat? {
+    guard let bar = controller.bar, let pages = many.inputView, let screen = pages.window?.screen else { return nil }
+    return pages.convert(pages.bounds, to: screen.coordinateSpace).minY
+      - bar.convert(bar.bounds, to: screen.coordinateSpace).maxY
+  }
+
+  /// How far one has to scroll to see the whole page.
+  private var hidden: CGFloat {
+    func scrollView(in view: UIView) -> UIScrollView? {
+      view as? UIScrollView ?? view.subviews.lazy.compactMap(scrollView).first
+    }
+    guard let page = many.inputView.flatMap(scrollView) else { return .infinity }
+    return page.contentSize.height - page.bounds.height
+  }
+
+  private func wait() async { try? await Task.sleep(for: .milliseconds(700)) }
+
+  private func text(of field: any KeyboardField) -> String {
+    field.textRange(from: field.beginningOfDocument, to: field.endOfDocument).flatMap { field.text(in: $0) } ?? ""
+  }
+
+  private func set(_ text: String, in field: any KeyboardField) {
+    if let field = field as? UITextField { field.text = text }
+    if let field = field as? UITextView { field.text = text }
+    select(text.utf16.count, 0, in: field)
+  }
+
+  private func select(_ location: Int, _ length: Int, in field: any KeyboardField) {
+    let start = field.position(from: field.beginningOfDocument, offset: location)!
+    field.selectedTextRange = field.textRange(from: start, to: field.position(from: start, offset: length)!)
+  }
+
+  private func expect<Value: Equatable>(_ what: String, _ value: Value, _ expected: Value) {
+    if value == expected { return print("ok \(kind)\(what)") }
+    failures += 1
+    print("FAILED \(kind)\(what): \(value), not \(expected)")
+  }
+}
