@@ -11,7 +11,7 @@ struct PagesView: View {
   var body: some View {
     VStack(spacing: Metrics.gap) {
       if let page = state.page(of: layout) {
-        PageView(page: page, fonts: fonts, actions: actions)
+        PageView(page: page, fonts: fonts, suggestion: state.suggestion?.key, actions: actions)
           .id(page.id)
           .transition(.opacity)
           .frame(maxHeight: .infinity)
@@ -61,10 +61,14 @@ struct DeleteKey: View {
 
 /// The rows of a page share its height. When that makes them too low for a finger, rows of words stand two by two if the
 /// page is wide enough. When it isn't, the page scrolls.
+///
+/// What goes with the words just written stands above the rows, which keep their height and scroll. Not above letters:
+/// those have to stay where they are while someone types.
 @available(iOS 17.0, *)
 struct PageView: View {
   let page: KeyboardLayout.Page
   let fonts: KeyboardFonts
+  let suggestion: KeyboardLayout.Key?
   weak var actions: KeyboardActions?
 
   @Environment(\.layoutDirection) private var direction
@@ -111,16 +115,23 @@ struct PageView: View {
     GeometryReader { room in
       let lines = lines(in: room.size)
       let shared = height(of: lines.count, in: room.size)
-      let fits = shared >= lowest
+      let isShared = shared >= lowest
+      let suggestion = page.kind == .words ? suggestion : nil
+      let fits = isShared && suggestion == nil
       ScrollView {
         VStack(spacing: Metrics.gap) {
+          if let suggestion {
+            SuggestionKey(key: suggestion, fonts: fonts, actions: actions)
+              .frame(height: Metrics.suggestion)
+              .transition(.opacity)
+          }
           ForEach(lines, id: \.first?.id) { line in
             HStack(spacing: Metrics.gap) {
               ForEach(line, content: view)
               // A last row on its own keeps the width of those above.
               if line.count < lines[0].count { Color.clear.frame(maxWidth: .infinity) }
             }
-            .frame(height: fits ? shared : scrollingHeight(in: room.size))
+            .frame(height: isShared ? shared : scrollingHeight(in: room.size))
           }
         }
         .padding(.horizontal, Metrics.gap)
@@ -135,6 +146,7 @@ struct PageView: View {
             .frame(height: fits ? 0 : Metrics.fade)
         }
       }
+      .animation(.easeOut(duration: 0.2), value: suggestion?.id)
     }
   }
 

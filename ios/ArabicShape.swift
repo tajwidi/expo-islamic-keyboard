@@ -28,6 +28,9 @@ struct ArabicShape: Shape {
     em = font.pointSize
   }
 
+  /// How wide it is at its own size.
+  var width: CGFloat { outline.boundingBoxOfPath.width * scale }
+
   /// SwiftUI mirrors shapes in a right-to-left interface, which would turn the writing around.
   @available(iOS 17.0, *)
   var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }

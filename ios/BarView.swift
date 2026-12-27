@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The bar above the keyboard: ﷺ at its start, more keys beside it, and at its end the button that opens the pages. While
 /// they're open, their names take the keys' place. What a layout doesn't have, the bar doesn't show: it can be ﷺ alone.
+///
+/// After a name, what is said after it takes the place of the keys until the writer goes on.
 @available(iOS 17.0, *)
 struct BarView: View {
   let layout: KeyboardLayout
@@ -12,19 +14,30 @@ struct BarView: View {
   var body: some View {
     GlassGroup {
       HStack(spacing: 8) {
-        first
-        if layout.bar.keys.isEmpty && !state.isOpen {
-          Spacer(minLength: 0)
+        if let suggestion {
+          keys(after: suggestion)
+            .id(suggestion.id)
+            .frame(height: Metrics.bar)
+            .glass(.capsule)
         } else {
-          middle.glass(.capsule)
+          first
+          if layout.bar.keys.isEmpty && !state.isOpen {
+            Spacer(minLength: 0)
+          } else {
+            middle.glass(.capsule)
+          }
         }
         if !layout.pages.isEmpty { toggle }
       }
+      .animation(.spring(duration: 0.3, bounce: 0), value: suggestion?.id)
     }
     .foregroundStyle(.primary)
     .padding(.horizontal, 10)
     .padding(.vertical, Metrics.barMargin)
   }
+
+  /// With the pages open, it stands above their keys.
+  private var suggestion: KeyboardLayout.Key? { state.isOpen ? nil : state.suggestion?.key }
 
   private var first: some View {
     Button {
@@ -43,16 +56,24 @@ struct BarView: View {
       if state.isOpen {
         PageNames(layout: layout, fonts: fonts, state: state).transition(.swap)
       } else {
-        keys.transition(.swap)
+        keys().transition(.swap)
       }
     }
     .frame(height: Metrics.bar)
     .animation(.easeOut(duration: 0.2), value: state.isOpen)
   }
 
-  private var keys: some View {
+  /// The keys, or a suggestion with the first key looking out from behind it.
+  private func keys(after suggestion: KeyboardLayout.Key? = nil) -> some View {
     ScrollView(.horizontal) {
       HStack(spacing: 0) {
+        if let suggestion {
+          SuggestionKey(key: suggestion, fonts: fonts, actions: actions)
+            .containerRelativeFrame(.horizontal) { room, _ in layout.bar.keys.isEmpty ? room : room - 48 }
+          if !layout.bar.keys.isEmpty {
+            Rectangle().fill(.primary.opacity(0.2)).frame(width: 1, height: 22)
+          }
+        }
         ForEach(layout.bar.keys) { key in
           Button {
             actions?.write(key, as: layout.bar.kind)
@@ -65,7 +86,8 @@ struct BarView: View {
           .named(key)
         }
       }
-      .padding(.horizontal, Self.inset)
+      .padding(.leading, suggestion == nil ? Self.inset : 0)
+      .padding(.trailing, Self.inset)
     }
     .scrollIndicators(.hidden)
     // The keys fade out under the round ends.

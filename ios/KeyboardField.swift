@@ -22,7 +22,7 @@ extension KeyboardField {
   /// The end of the text before the caret, long enough to tell what stands there.
   var textBeforeCaret: String {
     guard let caret = selectedTextRange?.start else { return "" }
-    let start = position(from: caret, offset: -64) ?? beginningOfDocument
+    let start = position(from: caret, offset: -96) ?? beginningOfDocument
     return textRange(from: start, to: caret).flatMap { text(in: $0) } ?? ""
   }
 }

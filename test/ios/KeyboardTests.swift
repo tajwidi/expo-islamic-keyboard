@@ -41,6 +41,7 @@ final class KeyboardTests {
   func run() async {
     expect("the typeface is found", KeyboardFonts(nil).arabic.fontName, "ScheherazadeNew-Regular")
     fillsRows()
+    knowsNames()
     controller.setLayout(english)
     // An iPad gives no field the focus while the app is still opening.
     await wait()
@@ -48,6 +49,7 @@ final class KeyboardTests {
       kind = field is UITextField ? "one line: " : "many lines: "
       await appears(on: field)
       writes(in: field)
+      suggests(in: field)
       await opens(on: field)
       await comesBack(to: field)
     }
@@ -67,6 +69,80 @@ final class KeyboardTests {
     let json = #"{"columns":4,"keys":[\#(keys)]}"#
     let group = try! JSONDecoder().decode(KeyboardLayout.Group.self, from: Data(json.utf8))
     expect("a wide key goes where its columns are free", group.rows.map { $0.map(\.id) }, [["a", "b"], ["c"]])
+  }
+
+  private func knowsNames() {
+    let known = english.suggestions!
+    let suggestions = Suggestions(english)
+    func isFound(_ key: String, _ text: String, replaces: Int) -> Bool {
+      let found = suggestions.find(in: text)
+      return found?.key.id == key && found?.replaces == replaces
+    }
+    let names = known.names.flatMap { key, names in names.filter { !isFound(key, "of \($0)", replaces: 0) } }
+    expect("every name brings its key", names, [])
+    let spellings = known.spellings.flatMap { key, all in all.filter { !isFound(key, $0, replaces: $0.count) } }
+    expect("every spelling gives way to its key", spellings, [])
+    expect("and what has none brings nothing", known.except.filter { suggestions.find(in: $0) != nil }, [])
+
+    let (prophet, peace) = ("ṣallā llāhu ʿalayhi wa-sallam", "ʿalayhi s-salām")
+    let (him, her, both) = ("raḍiya llāhu ʿanhu", "raḍiya llāhu ʿanhā", "raḍiya llāhu ʿanhumā")
+    let muhammad = known.names[prophet]!.first {
+      $0.unicodeScalars.first!.properties.numericType == nil && $0 > "\u{600}"
+    }!
+    for (text, key, replaces) in [
+      ("our Prophet Muhammad ", prophet, 0), ("Muhammad's", prophet, 0), ("Hz. Muhammed'in", prophet, 0),
+      ("la naissance de Muhammad ", prophet, 0), ("la fille d’Abou Bakr", him, 0), ("Allah, qu'Ali", him, 0),
+      ("Muhammad (", prophet, 0), ("Muhammad (saw)", prophet, 5), ("Muhammad saw ", prophet, 3),
+      ("P.B.U.H.", prophet, 8),
+      ("MOÏSE", peace, 0), ("Musa pbuh", peace, 4), ("Musa peace be upon him", peace, 17), ("Prophet Job", peace, 0),
+      ("Abu Musa", him, 0), ("Umar bin Khattab", him, 0), ("Umar (r.a.)", him, 6), ("Ibn Umar", both, 0),
+      ("ʿĀʾisha", her, 0), ("Aisha ra", her, 2), ("Umar ibn Abd al-Aziz", "raḥimahu llāh", 0),
+      ("Insha'Allah ", "In shāʾa llāh", 11), ("he said in sha Allah", "In shāʾa llāh", 12),
+      // "And", "to" and "and with" are one word with the name in Arabic.
+      ("\u{648}\(muhammad)", prophet, 0), ("\u{644}\(muhammad)", prophet, 0), ("\u{648}\u{628}\(muhammad)", prophet, 0),
+      ("\(muhammad) (\u{635})", prophet, 3),
+    ] {
+      let found = suggestions.find(in: text)
+      expect("“\(text)” brings", found?.key.id, key)
+      expect("and \(replaces) characters give way", found?.replaces, replaces)
+    }
+    for text in [
+      "", "Muhammad,", "Muhammad. ", "Muhammad\n", "Muhammad \u{fdfa}", "Muhammad was", "I saw", "a new job", "he said",
+      "a Muslim", "inshallah.", "Muhammad Ali", "Abd Allah", "\u{639}\u{644}\u{649}",
+    ] {
+      expect("“\(text)” brings nothing", suggestions.find(in: text)?.key.id, nil)
+    }
+  }
+
+  private func suggests(in field: any KeyboardField) {
+    let her = key("raḍiya llāhu ʿanhā")
+    let words = her.writes ?? ""
+    set("Aisha ", in: field)
+    expect("what is said after her name is suggested", controller.state.suggestion?.key, her)
+    expect("and is on the page that opens", controller.state.page(of: english)?.id, "blessings")
+    controller.write(her, as: .words)
+    expect("its words go after her name", text(of: field), "Aisha \(words)")
+    expect("and then nothing is suggested", controller.state.suggestion, nil)
+
+    set("She said: Aisha (ra) ", in: field)
+    controller.write(her, as: .words)
+    expect("the words take the short form's place", text(of: field), "She said: Aisha \(words) ")
+    field.undoManager?.undo()
+    expect("which can be undone", text(of: field), "She said: Aisha (ra) ")
+
+    let phrase = key("In shāʾa llāh")
+    set("inshallah tomorrow", in: field)
+    select(9, 0, in: field)
+    controller.write(phrase, as: .words)
+    expect("a phrase takes the place of its spelling", text(of: field), "\(phrase.face) tomorrow")
+
+    set("Umar ra", in: field)
+    limit.most = 10
+    controller.write(key("raḍiya llāhu ʿanhu"), as: .words)
+    expect("nothing goes over maxLength there either", text(of: field), "Umar ra")
+    limit.most = 1000
+    controller.write(key("ʿalayhi s-salām"), as: .words)
+    expect("another key leaves what is written", text(of: field).hasPrefix("Umar ra "), true)
   }
 
   private func appears(on field: any KeyboardField) async {
@@ -339,6 +415,8 @@ final class KeyboardTests {
   private func set(_ text: String, in field: any KeyboardField) {
     if let field = field as? UITextField { field.text = text }
     if let field = field as? UITextView { field.text = text }
+    // What was written before this can't be undone in another text.
+    field.undoManager?.removeAllActions()
     select(text.utf16.count, 0, in: field)
   }
 

@@ -1,5 +1,7 @@
-import type { KeyboardLayout, KeyboardGroup, KeyboardKey } from './layout.js';
+import type { KeyboardLayout, KeyboardGroup, KeyboardKey, KeyboardSuggestions } from './layout.js';
 import { names, type Language, type Names } from './names.js';
+import { people } from './people.js';
+import { except, short, spellings } from './spellings.js';
 import { honorifics, letters, phrases, type Honorific } from './texts.js';
 
 /** The languages the keys have names in. */
@@ -29,6 +31,16 @@ const TRANSLITERATION: readonly KeyboardKey[] = [
   { id: 'ʾ', face: 'ʾ', label: 'hamzah' },
   ...['ḥ', 'ṣ', 'ḍ', 'ṭ', 'ẓ'].map(withCapital),
 ];
+
+/** In every language at once: people write in more than one. */
+const suggestions: KeyboardSuggestions = {
+  names: Object.fromEntries(
+    Object.entries(people).map(([said, all]) => [said, all.flatMap((one) => one.names)])
+  ),
+  spellings,
+  short,
+  except,
+};
 
 function withCapital(letter: string): KeyboardKey {
   return { id: letter, face: letter, capital: letter.toUpperCase(), label: letter };
@@ -86,7 +98,7 @@ export function islamicLayout(locale: Language | (string & {})): KeyboardLayout 
               face: arabic,
               arabic,
               // A reader of Arabic letters doesn't need to be told how it's said.
-              ...(rightToLeft ? {} : { caption: latin, label: latin }),
+              ...(rightToLeft ? {} : { caption: latin, said: latin, label: latin }),
             })),
           },
         ],
@@ -108,6 +120,7 @@ export function islamicLayout(locale: Language | (string & {})): KeyboardLayout 
       },
     ],
     names: { open: name.keyboard, close: name.back, space: name.space, delete: name.delete },
+    suggestions,
     rightToLeft,
   };
 }
@@ -126,6 +139,7 @@ function honorific(said: Honorific, title: string, name: Names, rightToLeft: boo
     face,
     ...(face === SIGN ? {} : { writes: said.arabic }),
     caption,
+    said: rightToLeft ? said.arabic : said.latin,
     arabic: said.arabic,
     // In Arabic letters, the caption is one of the words that were just read.
     label: rightToLeft ? title : `${title}, ${caption}`,

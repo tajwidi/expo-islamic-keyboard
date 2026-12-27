@@ -13,6 +13,8 @@ struct KeyboardLayout: Decodable, Equatable {
     let capital: String?
     /// The small line under its face.
     let caption: String?
+    /// All of it in letters that the reader knows. Stands beside its face where there's room: when it's suggested.
+    let said: String?
     /// What VoiceOver reads first, in an Arabic voice.
     let arabic: String?
     /// What VoiceOver reads after that, in the interface's language.
@@ -40,6 +42,8 @@ struct KeyboardLayout: Decodable, Equatable {
     let title: String
     let kind: Kind
     let groups: [Group]
+
+    func has(_ key: Key?) -> Bool { groups.contains { group in group.keys.contains { $0 == key } } }
   }
 
   struct Bar: Decodable, Equatable {
@@ -55,6 +59,18 @@ struct KeyboardLayout: Decodable, Equatable {
     let delete: String
   }
 
+  /// What it knows of names and phrases, to suggest what goes with the words just written.
+  struct Suggestions: Decodable, Equatable {
+    /// Names, by the id of the key for what is said after them.
+    let names: [String: [String]]
+    /// Other ways to write what a key writes, by its id. The key's words take their place.
+    let spellings: [String: [String]]
+    /// What stands after a name for the words themselves, like "pbuh".
+    let short: [String]
+    /// Names that no key goes with, though one goes with a part of them.
+    let except: [String]
+  }
+
   /// Typefaces by name, as the app has loaded them.
   struct Fonts: Decodable, Equatable {
     /// Draws the signs and the vowelled Arabic. Without one: Scheherazade New, which comes with the keyboard.
@@ -67,6 +83,7 @@ struct KeyboardLayout: Decodable, Equatable {
   let bar: Bar
   let pages: [Page]
   let names: Names
+  let suggestions: Suggestions?
   let fonts: Fonts?
   let rightToLeft: Bool
 }

@@ -62,6 +62,7 @@ test('the layout has the same shape in Swift and in TypeScript', () => {
     'Kind',
     'Names',
     'Page',
+    'Suggestions',
   ]);
   assert.deepEqual(shapesInTypeScript(read('../src/layout.ts')), swift);
 });

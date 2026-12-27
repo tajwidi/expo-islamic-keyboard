@@ -16,6 +16,8 @@ enum Metrics {
   static let scrollingRow: CGFloat = 48
   /// From this width on, two rows of words fit side by side.
   static let pairedRows: CGFloat = 640
+  /// The row of what goes with the words just written.
+  static let suggestion: CGFloat = 36
   /// How softly the last row in sight of a page that scrolls disappears.
   static let fade: CGFloat = 16
   /// The space bar and delete.

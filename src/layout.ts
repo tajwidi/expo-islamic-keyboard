@@ -12,6 +12,8 @@ export interface KeyboardKey {
   capital?: string;
   /** A small line under its face. */
   caption?: string;
+  /** All of it in letters that the reader knows. Stands beside its face where there's room: when it's suggested. */
+  said?: string;
   /** What VoiceOver reads first, in an Arabic voice. */
   arabic?: string;
   /** What VoiceOver reads after that, in the interface's language. */
@@ -39,6 +41,22 @@ export interface KeyboardPage {
   groups: readonly KeyboardGroup[];
 }
 
+/**
+ * What the keyboard knows of names and phrases. When one has just been written, it suggests what goes with it.
+ *
+ * Each needs one spelling for all that differ only in capitals, accents, vowel marks, apostrophes or hyphens.
+ */
+export interface KeyboardSuggestions {
+  /** Names, by the `id` of the key for what is said after them. */
+  names: Readonly<Record<string, readonly string[]>>;
+  /** Other ways to write what a key writes, by its `id`. The key's words take their place: `inshallah`. */
+  spellings: Readonly<Record<string, readonly string[]>>;
+  /** What stands after a name for the words themselves: `pbuh`. The words that go with the name take its place. */
+  short: readonly string[];
+  /** Names that no key goes with, though one goes with a part of them: `Muhammad Ali`. */
+  except: readonly string[];
+}
+
 export interface KeyboardLayout {
   /** Always in reach, at the start of the bar. */
   first: KeyboardKey;
@@ -55,6 +73,8 @@ export interface KeyboardLayout {
     space: string;
     delete: string;
   };
+  /** Without them, it suggests nothing. */
+  suggestions?: KeyboardSuggestions;
   /** Typefaces, by the names your app has loaded them under. */
   fonts?: {
     /** Draws the signs and the vowelled Arabic. Without one: Scheherazade New, which comes with the keyboard. */

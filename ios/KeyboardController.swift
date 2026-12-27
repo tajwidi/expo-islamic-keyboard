@@ -9,12 +9,18 @@ final class KeyboardState {
   fileprivate(set) var isOpen = false
   /// Whether a sentence begins at the caret. The bar's letters are capitals then, as iOS's own are.
   fileprivate(set) var isCapital = false
-  /// The page chosen last. Until one is, the first.
+  /// What goes with the words just written.
+  private(set) var suggestion: Suggestions.Found?
+  /// The page chosen last. Until one is: the one with the key that is suggested, or else the first.
   private var chosen: String?
 
-  func choose(_ page: KeyboardLayout.Page) { chosen = page.id }
+  func suggest(_ found: Suggestions.Found?) {
+    if found != suggestion { suggestion = found }
+  }
+
+  func choose(_ page: KeyboardLayout.Page?) { chosen = page?.id }
   func page(of layout: KeyboardLayout) -> KeyboardLayout.Page? {
-    layout.pages.first { $0.id == chosen } ?? layout.pages.first
+    layout.pages.first { $0.id == chosen } ?? layout.pages.first { $0.has(suggestion?.key) } ?? layout.pages.first
   }
 }
 
@@ -49,6 +55,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   let state = KeyboardState()
   private weak var field: (any KeyboardField)?
   private var layout: KeyboardLayout?
+  private var suggestions: Suggestions?
   /// Made for the first field that asks, like the pages: until then a keyboard at the root of an app costs nothing.
   private(set) var bar: UIView?
   private var pages: PagesContainer? { didSet { oldValue?.empty() } }
@@ -65,6 +72,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     let field = field
     detach()
     self.layout = layout
+    suggestions = nil
     bar = nil
     pages = nil
     if let field { attach(to: field) }
@@ -74,6 +82,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     guard let layout else { return }
     let fonts = KeyboardFonts(layout.fonts)
     let direction: LayoutDirection = layout.rightToLeft ? .rightToLeft : .leftToRight
+    suggestions = Suggestions(layout)
     bar = BarContainer(
       BarView(layout: layout, fonts: fonts, state: state, actions: self).environment(\.layoutDirection, direction))
     pages = PagesContainer(
@@ -93,7 +102,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     pages?.overrideUserInterfaceStyle = style
     reload(field)
     observe(field)
-    updateCapital()
+    read()
   }
 
   /// Leaves the field with iOS's own keyboard.
@@ -133,7 +142,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
         MainActor.assumeIsolated { self?.measure(frame) }
       },
       center.addObserver(forName: kind.didChange, object: field, queue: .main) { [weak self] _ in
-        MainActor.assumeIsolated { self?.updateCapital() }
+        MainActor.assumeIsolated { self?.read() }
       },
       // The next time the field is written in, it begins with the letters.
       center.addObserver(forName: kind.didEnd, object: field, queue: .main) { [weak self] _ in
@@ -141,7 +150,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
       },
     ]
     caret = field.observeCaret { [weak self] in
-      MainActor.assumeIsolated { self?.updateCapital() }
+      MainActor.assumeIsolated { self?.read() }
     }
   }
 
@@ -176,9 +185,12 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     field?.inputView = nil
   }
 
-  private func updateCapital() {
-    let isCapital = KeyboardText.startsSentence(after: field?.textBeforeCaret ?? "")
+  /// What the keys show depends on the text before the caret.
+  private func read() {
+    let text = field?.textBeforeCaret ?? ""
+    let isCapital = KeyboardText.startsSentence(after: text)
     if isCapital != state.isCapital { state.isCapital = isCapital }
+    state.suggest(suggestions?.find(in: text))
   }
 
   // MARK: - KeyboardActions
@@ -186,6 +198,8 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   func toggle() {
     guard let field else { return }
     state.isOpen.toggle()
+    // The pages open where the suggested key is.
+    if state.isOpen, state.suggestion != nil { state.choose(nil) }
     field.inputView = state.isOpen ? pages : nil
     field.reloadInputViews()
   }
@@ -198,7 +212,12 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     case .words:
       // Settles a word that is still being composed, so that the space goes after it.
       field?.unmarkText()
-      insert(KeyboardText.spaced(text, after: field?.textBeforeCaret ?? ""))
+      if let layout { state.choose(state.page(of: layout)) }
+      if let suggestion = state.suggestion, suggestion.key == key, suggestion.replaces > 0 {
+        replace(suggestion, with: text)
+      } else {
+        insert(KeyboardText.spaced(text, after: field?.textBeforeCaret ?? ""))
+      }
     }
   }
 
@@ -206,7 +225,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
 
   func delete() {
     field?.deleteBackward()
-    updateCapital()
+    read()
   }
 
   func click() { UIDevice.current.playInputClick() }
@@ -216,7 +235,23 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     // Without this, iOS drops a word that is still being composed (Japanese, Pinyin).
     field.unmarkText()
     if field.accepts(text) { field.insertText(text) }
-    updateCapital()
+    read()
+  }
+
+  /// Puts the words where their short form or another spelling stands.
+  private func replace(_ suggestion: Suggestions.Found, with text: String) {
+    guard let field, let caret = field.selectedTextRange, caret.isEmpty else { return }
+    let before = field.textBeforeCaret
+    let end = before.index(before.endIndex, offsetBy: -suggestion.spaces)
+    let start = before.index(end, offsetBy: -suggestion.replaces)
+    let spaces = String(before[end...])
+    guard let from = field.position(from: caret.start, offset: -before[start...].utf16.count),
+      let range = field.textRange(from: from, to: caret.start)
+    else { return }
+    // Typing over a selection is the one way that a field's undo and delegate both know.
+    field.selectedTextRange = range
+    if field.accepts(text + spaces) { field.insertText(text + spaces) } else { field.selectedTextRange = caret }
+    read()
   }
 }
 
