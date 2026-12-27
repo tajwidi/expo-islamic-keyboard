@@ -56,6 +56,7 @@ final class KeyboardTests {
     await losesStrip()
     await losesSuggestions()
     await moves()
+    await goes()
     print(failures == 0 ? "passed: all" : "passed: all but \(failures)")
   }
 
@@ -253,6 +254,32 @@ final class KeyboardTests {
     controller.detach()
     await wait()
     expect("and all of it goes", one.inputView == nil && one.inputAccessoryView == nil, true)
+  }
+
+  /// iOS 26 keeps the view that stood in the letters' place for good, so nothing of ours may be left in it.
+  private func goes() async {
+    weak var state: KeyboardState?
+    let field = UITextView(frame: many.frame)
+    many.superview?.addSubview(field)
+    await open(on: field) { state = $0 }
+    field.resignFirstResponder()
+    field.removeFromSuperview()
+    await wait(until: { state == nil })
+    expect("a keyboard that has gone leaves nothing behind", state == nil, true)
+  }
+
+  /// A keyboard of its own for a field, with its pages open.
+  private func open(on field: UITextView, _ tell: (KeyboardState) -> Void) async {
+    let controller = KeyboardController()
+    tell(controller.state)
+    controller.setLayout(english)
+    controller.attach(to: field)
+    field.becomeFirstResponder()
+    await wait()
+    controller.toggle()
+    await wait()
+    expect("another keyboard's pages are on the screen", field.inputView?.window != nil, true)
+    controller.detach()
   }
 
   // MARK: - Help

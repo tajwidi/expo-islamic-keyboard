@@ -51,11 +51,13 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   private var layout: KeyboardLayout?
   /// Made for the first field that asks, like the pages: until then a keyboard at the root of an app costs nothing.
   private(set) var bar: UIView?
-  private var pages: PagesContainer?
+  private var pages: PagesContainer? { didSet { oldValue?.empty() } }
   private var observers: [NSObjectProtocol] = []
   private var caret: [NSKeyValueObservation] = []
   /// How often iOS has been asked to put the bar and the pages together again since they last were.
   private var tries = 0
+
+  deinit { DispatchQueue.main.async { [pages] in pages?.empty() } }
 
   /// Changes what the keyboard holds. A field that has it now gets the new one.
   func setLayout(_ layout: KeyboardLayout?) {

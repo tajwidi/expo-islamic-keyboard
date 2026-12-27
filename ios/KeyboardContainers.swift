@@ -57,6 +57,9 @@ final class PagesContainer: UIInputView, UIInputViewAudioFeedback {
   }
   private var top: NSLayoutConstraint?
 
+  /// Takes the pages out. iOS 26 never frees a view that has stood in the letters' place, nor what is in it.
+  func empty() { for view in subviews { view.removeFromSuperview() } }
+
   /// Above the keys. The keyboard of iOS 26 has round corners, which they stay clear of. Where an iPhone leaves a strip
   /// above the pages, that does it already.
   private var margin: CGFloat {

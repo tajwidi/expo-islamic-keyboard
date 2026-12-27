@@ -5,6 +5,7 @@
 - A key can take more than one column of its row (`span`)
 - ʿ and ʾ are larger on their keys, so they can be told apart
 - `build/islamicLayout.js` can be read in Node, for a script or a config plugin
+- The pages leave the memory when their field does. iOS 26 keeps the view they stood in
 
 ## 0.1.0 (2026-12-26)
 
