@@ -30,6 +30,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Nobody on npm bundles the package from its source, but whoever works on it does.
+      - name: The example finds the package
+        working-directory: example
+        run: npm ci && npx expo export --platform ios --output-dir "$RUNNER_TEMP/example"
 
   ios:
     name: Swift in the simulator (${{ matrix.runner }})
