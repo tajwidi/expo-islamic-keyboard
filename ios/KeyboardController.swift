@@ -222,18 +222,20 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   }
 
   func write(_ key: KeyboardLayout.Key, as kind: KeyboardLayout.Kind) {
-    let text = key.writes ?? key.face
     switch kind {
     case .letters:
-      insert(state.isCapital ? key.capital ?? text : text)
+      insert(state.isCapital ? key.capital ?? key.text : key.text)
     case .words:
       // Settles a word that is still being composed, so that the space goes after it.
       field?.unmarkText()
       if let layout { state.choose(state.page(of: layout)) }
-      if let suggestion = state.suggestion, suggestion.key == key, suggestion.replaces > 0 {
-        replace(suggestion, with: text)
+      let before = field?.textBeforeCaret ?? ""
+      let suggestion = state.suggestion.flatMap { $0.key == key ? $0 : nil }
+      let words = key.text + before.suffix(suggestion?.spaces ?? 0)
+      if let suggestion, suggestion.replaces > 0 {
+        replace(suggestion, with: words)
       } else {
-        insert(KeyboardText.spaced(text, after: field?.textBeforeCaret ?? ""))
+        insert(KeyboardText.spaced(words, after: before))
       }
     }
   }
@@ -259,15 +261,13 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   private func replace(_ suggestion: Suggestions.Found, with text: String) {
     guard let field, let caret = field.selectedTextRange, caret.isEmpty else { return }
     let before = field.textBeforeCaret
-    let end = before.index(before.endIndex, offsetBy: -suggestion.spaces)
-    let start = before.index(end, offsetBy: -suggestion.replaces)
-    let spaces = String(before[end...])
+    let start = before.index(before.endIndex, offsetBy: -suggestion.spaces - suggestion.replaces)
     guard let from = field.position(from: caret.start, offset: -before[start...].utf16.count),
       let range = field.textRange(from: from, to: caret.start)
     else { return }
     // Typing over a selection is the one way that a field's undo and delegate both know.
     field.selectedTextRange = range
-    if field.accepts(text + spaces) { field.insertText(text + spaces) } else { field.selectedTextRange = caret }
+    if field.accepts(text) { field.insertText(text) } else { field.selectedTextRange = caret }
     read()
   }
 }

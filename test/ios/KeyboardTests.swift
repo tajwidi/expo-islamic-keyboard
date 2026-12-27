@@ -84,6 +84,8 @@ final class KeyboardTests {
     let spellings = known.spellings.flatMap { key, all in all.filter { !isFound(key, $0, replaces: $0.count) } }
     expect("every spelling gives way to its key", spellings, [])
     expect("and what has none brings nothing", known.except.filter { suggestions.find(in: $0) != nil }, [])
+    let words = english.pages.filter { $0.kind == .words }.flatMap { $0.groups.flatMap(\.keys) }.map(\.text)
+    expect("nor do a key's own words", words.filter { suggestions.find(in: "Umar \($0) ") != nil }, [])
 
     let (prophet, peace) = ("ṣallā llāhu ʿalayhi wa-sallam", "ʿalayhi s-salām")
     let (him, her, both) = ("raḍiya llāhu ʿanhu", "raḍiya llāhu ʿanhā", "raḍiya llāhu ʿanhumā")
@@ -117,13 +119,20 @@ final class KeyboardTests {
 
   private func suggests(in field: any KeyboardField) {
     let her = key("raḍiya llāhu ʿanhā")
-    let words = her.writes ?? ""
+    let words = her.text
     set("Aisha ", in: field)
     expect("what is said after her name is suggested", controller.state.suggestion?.key, her)
     expect("and is on the page that opens", controller.state.page(of: english)?.id, "blessings")
     controller.write(her, as: .words)
-    expect("its words go after her name", text(of: field), "Aisha \(words)")
+    expect("its words go after her name, before the space", text(of: field), "Aisha \(words) ")
     expect("and then nothing is suggested", controller.state.suggestion, nil)
+    set("Aisha", in: field)
+    controller.write(her, as: .words)
+    expect("a space that isn't there isn't added", text(of: field), "Aisha \(words)")
+    set("Aisha said", in: field)
+    select(6, 0, in: field)
+    controller.write(her, as: .words)
+    expect("in the middle of a sentence too", text(of: field), "Aisha \(words) said")
 
     set("She said: Aisha (ra) ", in: field)
     controller.write(her, as: .words)
@@ -171,7 +180,7 @@ final class KeyboardTests {
     expect("and done again", text(of: field), "Muhammad \u{fdfa}")
 
     for (before, after) in [
-      ("Muhammad ", "Muhammad \u{fdfa}"), ("(", "(\u{fdfa}"), ("“", "“\u{fdfa}"), ("", "\u{fdfa}"),
+      ("he ", "he \u{fdfa}"), ("(", "(\u{fdfa}"), ("“", "“\u{fdfa}"), ("", "\u{fdfa}"),
     ] {
       set(before, in: field)
       controller.write(sign, as: .words)
@@ -208,7 +217,7 @@ final class KeyboardTests {
     let her = key("raḍiya llāhu ʿanhā")
     set("Aisha", in: field)
     controller.write(her, as: .words)
-    expect("another honorific is written in words", text(of: field), "Aisha \(her.writes ?? "")")
+    expect("another honorific is written in words", text(of: field), "Aisha \(her.text)")
 
     set("", in: field)
     controller.write(key("ā"), as: .letters)

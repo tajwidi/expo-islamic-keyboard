@@ -7,7 +7,7 @@ struct Suggestions {
     let key: KeyboardLayout.Key
     /// How many characters its words take the place of, up to the spaces before the caret. After a name, none.
     let replaces: Int
-    /// The spaces between those and the caret, which stay.
+    /// The spaces between those and the caret. They stay behind its words, so that the writer goes on from there.
     let spaces: Int
   }
 
@@ -32,7 +32,8 @@ struct Suggestions {
     var entries: [String: Entry] = [:]
     for (key, names) in known.names { for name in names { entries[WrittenWords(name).joined] = .name(key) } }
     for (key, ways) in known.spellings { for way in ways { entries[WrittenWords(way).joined] = .spelling(key) } }
-    for name in known.except { entries[WrittenWords(name).joined] = .nothing }
+    // A key's own words can end in a name: Allah's, in "may Allah have mercy on him".
+    for name in known.except + words.map(\.text) { entries[WrittenWords(name).joined] = .nothing }
     self.entries = entries
     short = Set(known.short.map { WrittenWords($0).joined })
     longest = (Array(entries.keys) + short).map { $0.split(separator: " ").count }.max() ?? 0

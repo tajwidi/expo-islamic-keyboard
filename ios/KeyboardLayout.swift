@@ -21,6 +21,8 @@ struct KeyboardLayout: Decodable, Equatable {
     let label: String?
     /// How many of its row's columns it takes, when that isn't one.
     let span: Int?
+
+    var text: String { writes ?? face }
   }
 
   enum Kind: String, Decodable {
