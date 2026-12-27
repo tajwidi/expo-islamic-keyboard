@@ -11,25 +11,21 @@ struct BarView: View {
   let state: KeyboardState
   weak var actions: KeyboardActions?
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
   var body: some View {
     GlassGroup {
       HStack(spacing: 8) {
-        if let suggestion {
-          keys(after: suggestion)
-            .id(suggestion.id)
-            .frame(height: Metrics.bar)
-            .glass(.capsule)
+        // The keys grow over ﷺ to make room for a suggestion.
+        if suggestion == nil { first }
+        if layout.bar.keys.isEmpty && !state.isOpen && suggestion == nil {
+          Spacer(minLength: 0)
         } else {
-          first
-          if layout.bar.keys.isEmpty && !state.isOpen {
-            Spacer(minLength: 0)
-          } else {
-            middle.glass(.capsule)
-          }
+          middle.glass(.capsule)
         }
         if !layout.pages.isEmpty { toggle }
       }
-      .animation(.spring(duration: 0.3, bounce: 0), value: suggestion?.id)
+      .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0), value: suggestion?.id)
     }
     .foregroundStyle(.primary)
     .padding(.horizontal, 10)
@@ -56,15 +52,15 @@ struct BarView: View {
       if state.isOpen {
         PageNames(layout: layout, fonts: fonts, state: state).transition(.swap)
       } else {
-        keys().transition(.swap)
+        keys.id(suggestion?.id).transition(.swap)
       }
     }
     .frame(height: Metrics.bar)
     .animation(.easeOut(duration: 0.2), value: state.isOpen)
   }
 
-  /// The keys, or a suggestion with the first key looking out from behind it.
-  private func keys(after suggestion: KeyboardLayout.Key? = nil) -> some View {
+  /// The keys. Behind a suggestion, only the first one looks out.
+  private var keys: some View {
     ScrollView(.horizontal) {
       HStack(spacing: 0) {
         if let suggestion {
