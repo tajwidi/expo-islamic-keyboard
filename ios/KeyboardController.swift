@@ -82,7 +82,7 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     guard let layout else { return }
     let fonts = KeyboardFonts(layout.fonts)
     let direction: LayoutDirection = layout.rightToLeft ? .rightToLeft : .leftToRight
-    suggestions = Suggestions(layout)
+    suggestions = layout.suggestions.map { Suggestions($0, in: layout) }
     bar = BarContainer(
       BarView(layout: layout, fonts: fonts, state: state, actions: self).environment(\.layoutDirection, direction))
     pages = PagesContainer(
@@ -92,10 +92,10 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
   func attach(to field: any KeyboardField) {
     if bar == nil { makeViews() }
     // React Native empties a text view when it's unmounted and may use it again: the same field can be without its bar.
-    guard let bar, field !== self.field || field.inputAccessoryView !== bar else { return }
+    guard let bar, field !== self.field || field.inputAccessoryView !== wanted else { return }
     detach()
     self.field = field
-    field.inputAccessoryView = bar
+    field.inputAccessoryView = wanted
     // A field can ask for a dark keyboard in a light app, and the other way round.
     let style = UIUserInterfaceStyle(field.keyboardAppearance ?? .default)
     bar.overrideUserInterfaceStyle = style
@@ -103,6 +103,19 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
     reload(field)
     observe(field)
     read()
+  }
+
+  /// The bar, unless the app's own keyboard extension is open: that one has these keys too.
+  private var wanted: UIView? {
+    guard let language = layout?.extensionLanguage else { return bar }
+    return field?.textInputMode?.primaryLanguage == language ? nil : bar
+  }
+
+  /// Takes the bar off the field or puts it back, after the writer has chosen another keyboard.
+  private func place() {
+    guard let field, field.inputAccessoryView !== wanted else { return }
+    field.inputAccessoryView = wanted
+    reload(field)
   }
 
   /// Leaves the field with iOS's own keyboard.
@@ -140,6 +153,10 @@ final class KeyboardController: NSObject, Keyboard, KeyboardActions {
         [weak self] note in
         let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
         MainActor.assumeIsolated { self?.measure(frame) }
+      },
+      center.addObserver(forName: UITextInputMode.currentInputModeDidChangeNotification, object: nil, queue: .main) {
+        [weak self] _ in
+        MainActor.assumeIsolated { self?.place() }
       },
       center.addObserver(forName: kind.didChange, object: field, queue: .main) { [weak self] _ in
         MainActor.assumeIsolated { self?.read() }

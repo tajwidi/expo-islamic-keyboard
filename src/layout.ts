@@ -83,4 +83,9 @@ export interface KeyboardLayout {
     words?: string;
   };
   rightToLeft: boolean;
+  /**
+   * If your app has these keys in a keyboard extension too: the `PrimaryLanguage` of its Info.plist. While that keyboard
+   * is open, the bar would show everything twice, so it goes.
+   */
+  extensionLanguage?: string;
 }

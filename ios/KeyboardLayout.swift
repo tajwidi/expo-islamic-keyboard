@@ -86,4 +86,6 @@ struct KeyboardLayout: Decodable, Equatable {
   let suggestions: Suggestions?
   let fonts: Fonts?
   let rightToLeft: Bool
+  /// `PrimaryLanguage` of the app's own keyboard extension, if that one has these keys too.
+  let extensionLanguage: String?
 }

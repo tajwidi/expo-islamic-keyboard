@@ -59,6 +59,7 @@ final class KeyboardTests {
     await losesSuggestions()
     await moves()
     await goes()
+    await stepsAside()
     print(failures == 0 ? "passed: all" : "passed: all but \(failures)")
   }
 
@@ -73,7 +74,7 @@ final class KeyboardTests {
 
   private func knowsNames() {
     let known = english.suggestions!
-    let suggestions = Suggestions(english)
+    let suggestions = Suggestions(known, in: english)
     func isFound(_ key: String, _ text: String, replaces: Int) -> Bool {
       let found = suggestions.find(in: text)
       return found?.key.id == key && found?.replaces == replaces
@@ -344,6 +345,21 @@ final class KeyboardTests {
     expect("a keyboard that has gone leaves nothing behind", state == nil, true)
   }
 
+  /// An app can have these keys in a keyboard extension as well. While that one is open, the bar isn't there.
+  private func stepsAside() async {
+    many.becomeFirstResponder()
+    await wait()
+    let controller = KeyboardController()
+    let open = many.textInputMode?.primaryLanguage
+    expect("iOS says which keyboard is open", open != nil, true)
+    for (language, hasBar) in [(open, false), ("mul", true), (nil, true)] {
+      controller.setLayout(Self.layout("en", extensionLanguage: language))
+      controller.attach(to: many)
+      expect("the app's own keyboard is \(language ?? "nowhere")", many.inputAccessoryView != nil, hasBar)
+    }
+    controller.detach()
+  }
+
   /// A keyboard of its own for a field, with its pages open.
   private func open(on field: UITextView, _ tell: (KeyboardState) -> Void) async {
     let controller = KeyboardController()
@@ -360,9 +376,11 @@ final class KeyboardTests {
 
   // MARK: - Help
 
-  private static func layout(_ language: String) -> KeyboardLayout {
+  private static func layout(_ language: String, extensionLanguage: String? = nil) -> KeyboardLayout {
     let file = Bundle.main.url(forResource: language, withExtension: "json")!
-    return try! JSONDecoder().decode(KeyboardLayout.self, from: Data(contentsOf: file))
+    var json = try! JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
+    json["extensionLanguage"] = extensionLanguage
+    return try! JSONDecoder().decode(KeyboardLayout.self, from: JSONSerialization.data(withJSONObject: json))
   }
 
   private func key(_ id: String) -> KeyboardLayout.Key {

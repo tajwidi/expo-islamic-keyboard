@@ -26,17 +26,15 @@ struct Suggestions {
   /// How many words the longest entry has.
   private let longest: Int
 
-  init(_ layout: KeyboardLayout) {
+  init(_ known: KeyboardLayout.Suggestions, in layout: KeyboardLayout) {
     let words = layout.pages.filter { $0.kind == .words }.flatMap { page in page.groups.flatMap(\.keys) }
     keys = Dictionary(words.map { ($0.id, $0) }) { first, _ in first }
     var entries: [String: Entry] = [:]
-    if let known = layout.suggestions {
-      for (key, names) in known.names { for name in names { entries[WrittenWords(name).joined] = .name(key) } }
-      for (key, ways) in known.spellings { for way in ways { entries[WrittenWords(way).joined] = .spelling(key) } }
-      for name in known.except { entries[WrittenWords(name).joined] = .nothing }
-    }
+    for (key, names) in known.names { for name in names { entries[WrittenWords(name).joined] = .name(key) } }
+    for (key, ways) in known.spellings { for way in ways { entries[WrittenWords(way).joined] = .spelling(key) } }
+    for name in known.except { entries[WrittenWords(name).joined] = .nothing }
     self.entries = entries
-    short = Set((layout.suggestions?.short ?? []).map { WrittenWords($0).joined })
+    short = Set(known.short.map { WrittenWords($0).joined })
     longest = (Array(entries.keys) + short).map { $0.split(separator: " ").count }.max() ?? 0
   }
 
