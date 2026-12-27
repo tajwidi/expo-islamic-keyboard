@@ -1,6 +1,6 @@
-import type { KeyboardLayout, KeyboardGroup, KeyboardKey } from './layout';
-import { names, type Language, type Names } from './names';
-import { honorifics, letters, phrases, type Honorific } from './texts';
+import type { KeyboardLayout, KeyboardGroup, KeyboardKey } from './layout.js';
+import { names, type Language, type Names } from './names.js';
+import { honorifics, letters, phrases, type Honorific } from './texts.js';
 
 /** The languages the keys have names in. */
 export const LANGUAGES = Object.keys(names) as readonly Language[];

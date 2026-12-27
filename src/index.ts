@@ -4,8 +4,8 @@ export type {
   KeyboardKey,
   KeyboardKind,
   KeyboardPage,
-} from './layout';
-export { IslamicKeyboard, isIslamicKeyboardAvailable } from './IslamicKeyboard';
-export type { IslamicKeyboardProps } from './IslamicKeyboard';
-export { islamicLayout, LANGUAGES } from './islamicLayout';
-export type { Language } from './names';
+} from './layout.js';
+export { IslamicKeyboard, isIslamicKeyboardAvailable } from './IslamicKeyboard.js';
+export type { IslamicKeyboardProps } from './IslamicKeyboard.js';
+export { islamicLayout, LANGUAGES } from './islamicLayout.js';
+export type { Language } from './names.js';

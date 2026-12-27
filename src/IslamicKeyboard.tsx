@@ -2,8 +2,8 @@ import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import { useMemo } from 'react';
 import { Platform, type ViewProps } from 'react-native';
 
-import { islamicLayout } from './islamicLayout';
-import type { KeyboardLayout } from './layout';
+import { islamicLayout } from './islamicLayout.js';
+import type { KeyboardLayout } from './layout.js';
 
 const NAME = 'ExpoIslamicKeyboard';
 

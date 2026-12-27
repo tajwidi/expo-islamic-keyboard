@@ -16,6 +16,8 @@ export interface KeyboardKey {
   arabic?: string;
   /** What VoiceOver reads after that, in the interface's language. */
   label?: string;
+  /** How many of its row's columns it takes, when that isn't one. */
+  span?: number;
 }
 
 /**

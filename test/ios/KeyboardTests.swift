@@ -40,6 +40,7 @@ final class KeyboardTests {
 
   func run() async {
     expect("the typeface is found", KeyboardFonts(nil).arabic.fontName, "ScheherazadeNew-Regular")
+    fillsRows()
     controller.setLayout(english)
     // An iPad gives no field the focus while the app is still opening.
     await wait()
@@ -59,6 +60,13 @@ final class KeyboardTests {
   }
 
   // MARK: - Tests
+
+  private func fillsRows() {
+    let keys = #"{"id":"a","face":"a"},{"id":"b","face":"b","span":2},{"id":"c","face":"c","span":2}"#
+    let json = #"{"columns":4,"keys":[\#(keys)]}"#
+    let group = try! JSONDecoder().decode(KeyboardLayout.Group.self, from: Data(json.utf8))
+    expect("a wide key goes where its columns are free", group.rows.map { $0.map(\.id) }, [["a", "b"], ["c"]])
+  }
 
   private func appears(on field: any KeyboardField) async {
     controller.attach(to: field)

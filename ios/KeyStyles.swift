@@ -75,6 +75,9 @@ extension View {
 }
 
 extension KeyboardLayout.Key {
+  /// ʿ and ʾ are small marks at the top of a line. On a key they're drawn larger, in the middle.
+  var isRaised: Bool { face == "ʿ" || face == "ʾ" }
+
   /// The Arabic in an Arabic voice, then the name in the interface's language.
   fileprivate var spoken: AttributedString {
     guard let arabic else { return AttributedString(label ?? face) }

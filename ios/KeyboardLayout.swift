@@ -17,6 +17,8 @@ struct KeyboardLayout: Decodable, Equatable {
     let arabic: String?
     /// What VoiceOver reads after that, in the interface's language.
     let label: String?
+    /// How many of its row's columns it takes, when that isn't one.
+    let span: Int?
   }
 
   enum Kind: String, Decodable {

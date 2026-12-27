@@ -33,26 +33,36 @@ struct PagesView: View {
       .accessibilityLabel(layout.names.space)
       .accessibilityAddTraits(.isKeyboardKey)
 
-      Button {
-        actions?.delete()
-      } label: {
-        Image(systemName: "delete.backward").font(.system(size: 18))
-      }
-      .buttonStyle(KeyStyle { actions?.click() })
-      .buttonRepeatBehavior(.enabled)
-      .frame(width: 84)
-      .accessibilityLabel(layout.names.delete)
-      .accessibilityAddTraits(.isKeyboardKey)
+      DeleteKey(name: layout.names.delete, actions: actions).frame(width: 84)
     }
     .frame(height: Metrics.bottomRow)
     .padding(.horizontal, Metrics.gap)
   }
 }
 
+/// Deletes on, for as long as it's held.
+@available(iOS 17.0, *)
+struct DeleteKey: View {
+  let name: String
+  weak var actions: KeyboardActions?
+
+  var body: some View {
+    Button {
+      actions?.delete()
+    } label: {
+      Image(systemName: "delete.backward").font(.system(size: 18))
+    }
+    .buttonStyle(KeyStyle { actions?.click() })
+    .buttonRepeatBehavior(.enabled)
+    .accessibilityLabel(name)
+    .accessibilityAddTraits(.isKeyboardKey)
+  }
+}
+
 /// The rows of a page share its height. When that makes them too low for a finger, rows of words stand two by two if the
 /// page is wide enough. When it isn't, the page scrolls.
 @available(iOS 17.0, *)
-private struct PageView: View {
+struct PageView: View {
   let page: KeyboardLayout.Page
   let fonts: KeyboardFonts
   weak var actions: KeyboardActions?
@@ -63,16 +73,12 @@ private struct PageView: View {
     let id: Int
     let title: String?
     let columns: Int
-    let keys: ArraySlice<KeyboardLayout.Key>
+    let keys: [KeyboardLayout.Key]
   }
 
   private var rows: [Row] {
     page.groups
-      .flatMap { group in
-        stride(from: 0, to: group.keys.count, by: max(group.columns, 1)).map { start in
-          (group.title, group.columns, group.keys[start..<min(start + max(group.columns, 1), group.keys.count)])
-        }
-      }
+      .flatMap { group in group.rows.map { (group.title, group.columns, $0) } }
       .enumerated()
       .map { Row(id: $0, title: $1.0, columns: $1.1, keys: $1.2) }
   }
@@ -145,7 +151,7 @@ private struct PageView: View {
           // VoiceOver hears it with every key of the row.
           .accessibilityHidden(true)
       }
-      HStack(spacing: Metrics.gap) {
+      Columns(count: row.columns) {
         ForEach(row.keys) { key in
           Button {
             actions?.write(key, as: page.kind)
@@ -154,14 +160,11 @@ private struct PageView: View {
           }
           .buttonStyle(KeyStyle { actions?.click() })
           .named(key)
-        }
-        // In a last row that isn't full, the keys keep the width of those above.
-        ForEach(row.keys.count..<max(row.columns, row.keys.count), id: \.self) { _ in
-          Color.clear.frame(maxWidth: .infinity)
+          .layoutValue(key: Columns.Span.self, value: key.columns)
         }
       }
       // Arabic letters run from the right in every interface.
-      .environment(\.layoutDirection, page.kind == .letters ? .rightToLeft : direction)
+      .environment(\.layoutDirection, page.isArabicLetters ? .rightToLeft : direction)
     }
   }
 
@@ -171,6 +174,56 @@ private struct PageView: View {
   }
 }
 
+/// Keys side by side in columns of one width, also in a last row that isn't full.
+private struct Columns: Layout {
+  struct Span: LayoutValueKey { static let defaultValue = 1 }
+
+  let count: Int
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+    proposal.replacingUnspecifiedDimensions()
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+    let column = (bounds.width + Metrics.gap) / CGFloat(max(count, 1))
+    var x = bounds.minX
+    for view in subviews {
+      let width = column * CGFloat(view[Span.self])
+      view.place(
+        at: CGPoint(x: x, y: bounds.minY),
+        proposal: ProposedViewSize(width: width - Metrics.gap, height: bounds.height))
+      x += width
+    }
+  }
+}
+
+extension KeyboardLayout.Page {
+  fileprivate var isArabicLetters: Bool {
+    kind == .letters && groups.contains { group in group.keys.contains { $0.arabic != nil } }
+  }
+}
+
+extension KeyboardLayout.Group {
+  /// Its keys, in rows as wide as its columns.
+  var rows: [[KeyboardLayout.Key]] {
+    var rows: [[KeyboardLayout.Key]] = []
+    var free = 0
+    for key in keys {
+      if key.columns > free {
+        rows.append([])
+        free = columns
+      }
+      rows[rows.count - 1].append(key)
+      free -= key.columns
+    }
+    return rows
+  }
+}
+
+extension KeyboardLayout.Key {
+  fileprivate var columns: Int { max(span ?? 1, 1) }
+}
+
 private struct KeyFace: View {
   enum Look { case letter, sign, phrase }
 
@@ -178,10 +231,29 @@ private struct KeyFace: View {
   let fonts: KeyboardFonts
   let look: Look
 
-  // In a low row the Arabic gives way, never the caption: for many it's the only part they can read.
   var body: some View {
+    if look == .sign, key.columns > 1 {
+      wide
+    } else {
+      upright
+    }
+  }
+
+  /// A key that is wider than the others has room for a larger sign, with its caption beside it.
+  private var wide: some View {
+    HStack(spacing: 6) {
+      ArabicShape(key.face, font: fonts.arabic, size: 29).frame(width: 38).padding(.vertical, 1)
+      if let text = key.caption { caption(text, size: 13) }
+    }
+    .padding(.horizontal, 3)
+  }
+
+  // In a low row the Arabic gives way, never the caption: for many it's the only part they can read.
+  private var upright: some View {
     VStack(spacing: 1) {
       switch look {
+      case .letter where key.isRaised:
+        ArabicShape(key.face, font: .systemFont(ofSize: 48, weight: .light), size: 40)
       case .letter where key.writes == nil:
         Text(key.face).font(.system(size: 23))
       case .letter:
@@ -195,17 +267,18 @@ private struct KeyFace: View {
         ArabicShape(key.face, font: fonts.arabic, size: key.caption == nil ? 22 : 17, alignment: .words)
           .frame(minHeight: 20, maxHeight: key.caption == nil ? 35 : 27)
       }
-      if let caption = key.caption {
-        Text(caption)
-          .font(fonts.words(11))
-          .foregroundStyle(.caption)
-          .lineLimit(1)
-          .minimumScaleFactor(0.75)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(height: 12)
-      }
+      if let text = key.caption { caption(text, size: 11).frame(height: 12) }
     }
     .padding(.horizontal, 3)
     .padding(.vertical, 1)
+  }
+
+  private func caption(_ text: String, size: CGFloat) -> some View {
+    Text(text)
+      .font(fonts.words(size))
+      .foregroundStyle(.caption)
+      .lineLimit(1)
+      .minimumScaleFactor(0.75)
+      .fixedSize(horizontal: false, vertical: true)
   }
 }

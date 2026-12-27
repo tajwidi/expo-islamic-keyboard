@@ -9,9 +9,6 @@ struct BarView: View {
   let state: KeyboardState
   weak var actions: KeyboardActions?
 
-  @Namespace private var selection
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   var body: some View {
     GlassGroup {
       HStack(spacing: 8) {
@@ -44,7 +41,7 @@ struct BarView: View {
   private var middle: some View {
     ZStack {
       if state.isOpen {
-        pageNames.transition(.swap)
+        PageNames(layout: layout, fonts: fonts, state: state).transition(.swap)
       } else {
         keys.transition(.swap)
       }
@@ -98,22 +95,48 @@ struct BarView: View {
   private func face(of key: KeyboardLayout.Key) -> some View {
     if layout.bar.kind == .words {
       ArabicShape(key.face, font: fonts.arabic, size: 25).padding(.horizontal, 4)
-    } else if let capital = key.capital {
-      Text(state.isCapital ? capital : key.face).font(.system(size: 21))
-    } else {
-      // ʿ and ʾ are small marks at the top of a line. On a key they're drawn larger, in the middle.
+    } else if key.isRaised {
       ArabicShape(key.face, font: .systemFont(ofSize: 48, weight: .light), size: 40)
+    } else {
+      Text(state.isCapital ? key.capital ?? key.face : key.face).font(.system(size: 21))
     }
   }
+
+  /// A plus opens the pages, a keyboard brings the letters back.
+  private var toggle: some View {
+    Button {
+      actions?.toggle()
+    } label: {
+      Image(systemName: state.isOpen ? "keyboard" : "plus")
+        .font(.system(size: state.isOpen ? 18 : 21, weight: .light))
+        .contentTransition(.symbolEffect(.replace))
+        .animation(.easeOut(duration: 0.2), value: state.isOpen)
+        .frame(width: Metrics.bar, height: Metrics.bar)
+    }
+    .buttonStyle(BarKeyStyle { actions?.click() })
+    .glass(.circle)
+    .accessibilityLabel(state.isOpen ? layout.names.close : layout.names.open)
+  }
+}
+
+/// The names of the pages, with the one that is open on a ground of its own.
+@available(iOS 17.0, *)
+struct PageNames: View {
+  let layout: KeyboardLayout
+  let fonts: KeyboardFonts
+  let state: KeyboardState
+
+  @Namespace private var selection
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// All names at one size, the largest at which they fit side by side.
-  private var pageNames: some View {
+  var body: some View {
     ViewThatFits(in: .horizontal) {
-      ForEach([15, 14, 13, 12], id: \.self) { size in pageNames(size) }
+      ForEach([15, 14, 13, 12], id: \.self) { size in names(size) }
     }
   }
 
-  private func pageNames(_ size: CGFloat) -> some View {
+  private func names(_ size: CGFloat) -> some View {
     let selected = state.page(of: layout)?.id
     return SharedWidths {
       ForEach(layout.pages) { page in
@@ -138,22 +161,6 @@ struct BarView: View {
       }
     }
     .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0), value: selected)
-  }
-
-  /// A plus opens the pages, a keyboard brings the letters back.
-  private var toggle: some View {
-    Button {
-      actions?.toggle()
-    } label: {
-      Image(systemName: state.isOpen ? "keyboard" : "plus")
-        .font(.system(size: state.isOpen ? 18 : 21, weight: .light))
-        .contentTransition(.symbolEffect(.replace))
-        .animation(.easeOut(duration: 0.2), value: state.isOpen)
-        .frame(width: Metrics.bar, height: Metrics.bar)
-    }
-    .buttonStyle(BarKeyStyle { actions?.click() })
-    .glass(.circle)
-    .accessibilityLabel(state.isOpen ? layout.names.close : layout.names.open)
   }
 }
 
