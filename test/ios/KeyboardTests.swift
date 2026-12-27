@@ -345,9 +345,12 @@ final class KeyboardTests {
       controller.toggle()
       await wait()
       if many.window!.safeAreaInsets.bottom > 0 {
+        await wait(until: { hidden <= 0 })
+        if hidden > 0 { print("measured: \(measurements)") }
         expect("without suggestions, no part of \(page.id) is out of sight", max(hidden, 0), 0)
       } else {
         // An iPhone SE has no room for them all.
+        await wait(until: { (0.4...0.8).contains(cut) })
         expect(
           "without suggestions, the last row in sight of \(page.id) is cut through", (0.4...0.8).contains(cut), true)
       }
@@ -449,6 +452,14 @@ final class KeyboardTests {
   private var hidden: CGFloat {
     guard let page else { return .infinity }
     return page.contentSize.height - page.bounds.height
+  }
+
+  /// What the height of a page follows from.
+  private var measurements: String {
+    guard let pages = many.inputView as? PagesContainer, let bar = controller.bar else { return "no pages" }
+    let gap = pages.gap(under: bar).map { "\($0)" } ?? "none"
+    return "bar \(bar.bounds.height), gap \(gap), strip \(pages.strip), pages \(pages.bounds.height)"
+      + " of \(pages.intrinsicContentSize.height), page \(page?.bounds.height ?? 0)"
   }
 
   /// How much of the last row in sight shows, when a page of five rows scrolls.

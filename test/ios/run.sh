@@ -24,6 +24,6 @@ xcrun --sdk iphonesimulator swiftc -swift-version 5 -target "$(uname -m)-apple-i
 
 xcrun simctl install "$device" "$app"
 xcrun simctl launch --console-pty --terminate-running-process "$device" expo.modules.islamickeyboard.tests \
-  </dev/null | tr -d '\r' | tee "$work/log" | grep -E '^(ok|FAILED|passed)' || true
+  </dev/null | tr -d '\r' | tee "$work/log" | grep -E '^(ok|FAILED|measured|passed)' || true
 xcrun simctl uninstall "$device" expo.modules.islamickeyboard.tests
 grep -qx 'passed: all' "$work/log"
