@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- After a name, or a phrase in other letters, the keyboard suggests what goes with it: ﷺ after "Muhammad", the Arabic for "inshallah". It knows about 120 people in 13 languages (`suggestions`)
+- After a name, or a phrase in other letters, the keyboard suggests what goes with it: ﷺ after "Muhammad", the Arabic for "inshallah". After two names together it suggests the form for both. It knows about 170 people in 13 languages (`suggestions`), and `SOURCES.md` says where each was checked
 - For an app that has these keys in a keyboard extension too: the bar goes while that keyboard is open (`extensionLanguage`)
 - A key can take more than one column of its row (`span`)
 - ʿ and ʾ are larger on their keys, so they can be told apart

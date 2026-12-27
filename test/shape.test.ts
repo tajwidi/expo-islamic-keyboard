@@ -56,6 +56,7 @@ test('the layout has the same shape in Swift and in TypeScript', () => {
   assert.deepEqual(Object.keys(swift).sort(), [
     'Bar',
     'Fonts',
+    'Forms',
     'Group',
     'Key',
     'KeyboardLayout',

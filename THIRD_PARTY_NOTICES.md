@@ -1,6 +1,6 @@
 # Third-party notices
 
-The code is under the [MIT License](LICENSE). Three things that come with it are not ours.
+The code is under the [MIT License](LICENSE). Four things that come with it are not ours.
 
 ## Scheherazade New
 
@@ -16,9 +16,13 @@ The ten phrases in `src/texts.ts` were taken from this dataset:
 
 The licence is [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). We cut the phrases out of longer texts. OpenDua, Ihsan Labs and the Human Development Fund have not reviewed this keyboard and do not endorse it.
 
+## HadeethEnc and QuranEnc
+
+Which honorific goes with whom was checked against the Arabic of [HadeethEnc.com](https://hadeethenc.com) and of _al-Tafsīr al-Muyassar_ on [QuranEnc.com](https://quranenc.com). Many spellings of names in `src/people.ts` are those of their translations. Both allow free use with credit. [SOURCES.md](SOURCES.md#names) links to the pages. None of their texts are in this package, and they have not reviewed it.
+
 ## Wikidata
 
-The names in Arabic script, in Bengali and in Japanese in `src/people.ts` and `src/spellings.ts` were taken from [Wikidata](https://www.wikidata.org). Its data is in the public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)) and asks for no credit.
+The other names in Arabic script, in Bengali and in Japanese in `src/people.ts` and `src/spellings.ts` were taken from [Wikidata](https://www.wikidata.org). Its data is in the public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)) and asks for no credit.
 
 ## For your app's credits
 

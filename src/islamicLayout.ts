@@ -1,7 +1,7 @@
 import type { KeyboardLayout, KeyboardGroup, KeyboardKey, KeyboardSuggestions } from './layout.js';
 import { names, type Language, type Names } from './names.js';
 import { people } from './people.js';
-import { except, short, spellings } from './spellings.js';
+import { and, except, short, spellings } from './spellings.js';
 import { honorifics, letters, phrases, type Honorific } from './texts.js';
 
 /** The languages the keys have names in. */
@@ -40,6 +40,27 @@ const suggestions: KeyboardSuggestions = {
   spellings,
   short,
   except,
+  and,
+  forms: [
+    {
+      him: 'raḍiya llāhu ʿanhu',
+      her: 'raḍiya llāhu ʿanhā',
+      both: 'raḍiya llāhu ʿanhumā',
+      them: 'raḍiya llāhu ʿanhum',
+    },
+    {
+      him: 'ʿalayhi s-salām',
+      her: 'ʿalayhā s-salām',
+      both: 'ʿalayhimā s-salām',
+      them: 'ʿalayhimu s-salām',
+    },
+    {
+      him: 'raḥimahu llāh',
+      her: 'raḥimahā llāh',
+      both: 'raḥimahumā llāh',
+      them: 'raḥimahumu llāh',
+    },
+  ],
 };
 
 function withCapital(letter: string): KeyboardKey {

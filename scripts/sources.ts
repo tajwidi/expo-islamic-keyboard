@@ -33,7 +33,8 @@ function table(texts: readonly (Honorific | Phrase)[]): string {
 function known(): string {
   const rows = Object.entries(people).map(([latin, everyone]) => {
     const list = everyone.map(
-      ({ who, wikidata }) => `[${who}](https://www.wikidata.org/wiki/${wikidata[0]})`
+      ({ who, printed, wikidata }) =>
+        `[${who}](${printed ?? `https://www.wikidata.org/wiki/${wikidata[0]}`})`
     );
     return `| ${latin} | ${list.join(', ')} |`;
   });
@@ -63,11 +64,13 @@ The numbers are those of [OpenDua](https://opendua.org), whose edition of _Ḥi�
 
 ## Names
 
-When one of these names has just been written, the keyboard suggests what is said after it. Which honorific goes with whom follows ${link('nawawi-656')}. A Companion whose father was one too gets _raḍiya llāhu ʿanhumā_, for both of them. For Maryam, al-Nawawī prefers _raḍiya llāhu ʿanhā_ and writes that _ʿalayhā s-salām_ is fine too.
+When one of these names has just been written, the keyboard suggests what is said after it. Which honorific goes with whom follows ${link('nawawi-656')}. Someone named with a father gets the form for two when it’s said of him as well: _raḍiya llāhu ʿanhu_ after “Hudhayfah”, and _raḍiya llāhu ʿanhumā_ after “Hudhayfah ibn al-Yaman”. For Maryam, al-Nawawī prefers _raḍiya llāhu ʿanhā_ and writes that _ʿalayhā s-salām_ is fine too.
+
+Each link leads to a page where the honorific is printed with the name: a verse in _al-Tafsīr al-Muyassar_, the commentary of the King Fahd Complex, on [QuranEnc](https://quranenc.com), or a hadith on [HadeethEnc](https://hadeethenc.com). Where we have no such page, it leads to the person’s entry on [Wikidata](https://www.wikidata.org). Most of those are scholars, and al-Nawawī’s rule covers everyone after the Companions.
 
 ${known()}
 
-[src/people.ts](src/people.ts) has every spelling. Those in Arabic, Persian, Urdu, Bengali and Japanese are from [Wikidata](https://www.wikidata.org), where each link leads.
+[src/people.ts](src/people.ts) has every spelling. They are those of the translations on HadeethEnc and QuranEnc, and of Wikidata.
 `;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

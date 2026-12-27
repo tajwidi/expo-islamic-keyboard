@@ -20,12 +20,14 @@ test('what is said after a name has a key, and so have the words that are spelle
   for (const id of [...Object.keys(people), ...Object.keys(spellings)]) assert.ok(keys.has(id), id);
 });
 
-test('everyone is here once, with names in more than one script and where they are from', () => {
+test('everyone is here once, with where that can be checked', () => {
   assert.equal(new Set(everyone.map((one) => one.who)).size, everyone.length);
-  for (const { who, names, wikidata } of everyone) {
+  for (const { who, names, printed, wikidata } of everyone) {
     assert.ok(names.length > 0, who);
+    assert.ok(printed || wikidata.length > 0, who);
+    if (printed)
+      assert.match(printed, /^https:\/\/(quranenc|hadeethenc)\.com\/\w+\/browse\/\w+\/\d+/, who);
     for (const item of wikidata) assert.match(item, /^Q\d+$/, who);
-    if (names.some((name) => !/^\p{Script=Latin}/u.test(name))) assert.ok(wikidata.length > 0, who);
   }
 });
 

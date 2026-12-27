@@ -71,6 +71,17 @@ struct KeyboardLayout: Decodable, Equatable {
     let short: [String]
     /// Names that no key goes with, though one goes with a part of them.
     let except: [String]
+    /// "And" between two names.
+    let and: [String]
+    let forms: [Forms]
+  }
+
+  /// The keys that say the same of a man, a woman, two people and more, each by its id.
+  struct Forms: Decodable, Equatable {
+    let him: String
+    let her: String
+    let both: String
+    let them: String
   }
 
   /// Typefaces by name, as the app has loaded them.

@@ -55,6 +55,18 @@ export interface KeyboardSuggestions {
   short: readonly string[];
   /** Names that no key goes with, though one goes with a part of them: `Muhammad Ali`. */
   except: readonly string[];
+  /** "And" between two names. What is suggested after the last one is then said of everyone in the row. */
+  and: readonly string[];
+  /** The keys that say the same of one person and of more. */
+  forms: readonly KeyboardForms[];
+}
+
+/** The keys that say the same of a man, a woman, two people and more, each by its `id`. */
+export interface KeyboardForms {
+  him: string;
+  her: string;
+  both: string;
+  them: string;
 }
 
 export interface KeyboardLayout {

@@ -89,9 +89,16 @@ final class KeyboardTests {
 
     let (prophet, peace) = ("ṣallā llāhu ʿalayhi wa-sallam", "ʿalayhi s-salām")
     let (him, her, both) = ("raḍiya llāhu ʿanhu", "raḍiya llāhu ʿanhā", "raḍiya llāhu ʿanhumā")
-    let muhammad = known.names[prophet]!.first {
-      $0.unicodeScalars.first!.properties.numericType == nil && $0 > "\u{600}"
-    }!
+    let them = "raḍiya llāhu ʿanhum"
+    // In Arabic, without typing it here.
+    func arabic(_ key: String, _ isIt: (String) -> Bool) -> String {
+      known.names[key]!.first { (0x600...0x6FF).contains($0.unicodeScalars.first!.value) && isIt($0) }!
+    }
+    let muhammad = arabic(prophet) { _ in true }
+    let ibn = "\u{627}\u{628}\u{646}"
+    let ibnAbbas = arabic(both) { $0.hasPrefix(ibn) }
+    let umar = arabic(him) { $0.hasPrefix("\u{639}\u{645}\u{631}") }
+    let ali = arabic(him) { $0.hasPrefix("\u{639}\u{644}\u{64A}") }
     for (text, key, replaces) in [
       ("our Prophet Muhammad ", prophet, 0), ("Muhammad's", prophet, 0), ("Hz. Muhammed'in", prophet, 0),
       ("la naissance de Muhammad ", prophet, 0), ("la fille d’Abou Bakr", him, 0), ("Allah, qu'Ali", him, 0),
@@ -103,7 +110,23 @@ final class KeyboardTests {
       ("Insha'Allah ", "In shāʾa llāh", 11), ("he said in sha Allah", "In shāʾa llāh", 12),
       // "And", "to" and "and with" are one word with the name in Arabic.
       ("\u{648}\(muhammad)", prophet, 0), ("\u{644}\(muhammad)", prophet, 0), ("\u{648}\u{628}\(muhammad)", prophet, 0),
-      ("\(muhammad) (\u{635})", prophet, 3),
+      ("\(muhammad) (\u{635})", prophet, 3), ("\(muhammad)\u{627}", prophet, 0),
+      ("\u{648}\(ibnAbbas)", both, 0),
+      // Someone who is named with a father who gets one too.
+      ("Hudhayfah", him, 0), ("Hudhayfah ibn al-Yaman", both, 0), ("Aisha bint Abi Bakr", both, 0),
+      ("Imran ibn Husayn", both, 0), ("Abd Allah bin Umar", both, 0), ("Abdul-lah ibn Abbas", both, 0),
+      ("by ibn Umar", both, 0), ("Ömer b. Hattâb", him, 0),
+      // More than one.
+      ("Abu Bakr and Umar", both, 0), ("Abu Bakr and Umar (ra)", both, 4), ("al-Hasan et al-Husayn", both, 0),
+      ("Abu Bakr, Umar and Uthman", them, 0), ("Abu Bakr, Umar, and Uthman", them, 0), ("Abu Bakr, Umar", him, 0),
+      ("Abu Hurayra and Ibn Abbas", them, 0), ("the Prophet and Abu Bakr", him, 0), ("Musa and Umar", him, 0),
+      ("Ibrahim ve İsmail", "ʿalayhimā s-salām", 0), ("Jesus, son of Mary", peace, 0),
+      ("Jesus the son of Mary", peace, 0), ("the Prophet of Allah", prophet, 0),
+      ("the companions of the Prophet", prophet, 0), ("the Companions", them, 0),
+      ("\(umar) \u{648}\(ali)", both, 0), ("\(umar) \u{648} \(ali)", both, 0),
+      // "I am": not a father's name.
+      ("Bilin ki ben Rasûlullah", prophet, 0), ("dass ich bin Ali", him, 0),
+      ("それからウマル", him, 0), ("預言者", prophet, 0),
     ] {
       let found = suggestions.find(in: text)
       expect("“\(text)” brings", found?.key.id, key)
@@ -112,6 +135,14 @@ final class KeyboardTests {
     for text in [
       "", "Muhammad,", "Muhammad. ", "Muhammad\n", "Muhammad \u{fdfa}", "Muhammad was", "I saw", "a new job", "he said",
       "a Muslim", "inshallah.", "Muhammad Ali", "Abd Allah", "\u{639}\u{644}\u{649}",
+      // Somebody else's father, son or mother.
+      "Abu Muhammad", "Umm Muhammad", "Ahmad bin Muhammad", "Nafi ibn Umar", "Nafi bin Umar", "Urwah ibn al-Zubayr",
+      "\(muhammad) \(ibnAbbas.replacingOccurrences(of: ibn, with: "\u{628}\u{646}"))",
+      "Don't shoot the messenger",
+      // There's no key for three women.
+      "Aisha, Hafsa and Umm Salama",
+      // "Mary" and "diary" end in what is Ali in Japanese.
+      "メアリー", "ダイアリー",
     ] {
       expect("“\(text)” brings nothing", suggestions.find(in: text)?.key.id, nil)
     }

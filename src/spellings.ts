@@ -319,8 +319,6 @@ export const short: readonly string[] = [
 
 /** What ends in a name that is known, but is something else: another person, a book, or a phrase. */
 export const except: readonly string[] = [
-  'Abd Allah',
-  'Abdu Allah',
   'Ayat Allah',
   'Sahih al-Bukhari',
   'Sahih Bukhari',
@@ -329,11 +327,6 @@ export const except: readonly string[] = [
   'Sunan Abu Dawud',
   'Sunan Abu Dawood',
   'Muhammad Ali',
-  'Abu Talib',
-  'Abu Muhammad',
-  'Abu Yusuf',
-  'Abu Ibrahim',
-  'Umm Muhammad',
   'بسم الله',
   'باسم الله',
   'سبحان الله',
@@ -342,4 +335,23 @@ export const except: readonly string[] = [
   'ما شا الله',
   'لا إله إلا الله',
   'جزاك الله',
+];
+
+/** "And" between two names, in every language that writes it as a word of its own. */
+export const and: readonly string[] = [
+  'and',
+  'et',
+  'y',
+  'e',
+  'und',
+  'en',
+  'dan',
+  'serta',
+  've',
+  'ile',
+  'اور',
+  'و',
+  'ও',
+  'এবং',
+  'আর',
 ];

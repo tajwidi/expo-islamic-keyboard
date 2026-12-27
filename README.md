@@ -77,7 +77,7 @@ In Arabic, Persian and Urdu the keyboard runs from right to left. In those three
 
 ### Suggestions
 
-The keyboard knows about 120 prophets, angels, Companions and scholars by their names in the 13 languages. When you've just written one of them, it suggests the honorific for that person. A short form after the name, as in "Musa pbuh", is replaced by the Arabic. So is a phrase in other letters, like "inshallah".
+The keyboard knows about 170 prophets, angels, Companions and scholars by their names in the 13 languages. When you've just written one of them, it suggests the honorific for that person, and after "Abu Bakr and Umar" the one for both. [SOURCES.md](SOURCES.md#names) says where each of them was checked. A short form after the name, as in "Musa pbuh", is replaced by the Arabic. So is a phrase in other letters, like "inshallah".
 
 It never writes by itself, because many people are called Muhammad.
 
