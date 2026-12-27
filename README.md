@@ -21,7 +21,9 @@ The plus at the end of the bar swaps the letters for three pages:
 
 The bar also has the letters for writing Arabic words in Latin script: ā ī ū ʿ ʾ ḥ ṣ ḍ ṭ ẓ.
 
-[SOURCES.md](SOURCES.md) lists every text with its meaning and where it was taken from.
+After a name it suggests what is said with it. Write "Musa" and the bar shows _ʿalayhi s-salām_, one tap away. After "Umar" it's _raḍiya llāhu ʿanhu_.
+
+[SOURCES.md](SOURCES.md) lists every text with its meaning and where it was taken from, and everyone whose name the keyboard knows.
 
 ## Demo
 
@@ -72,6 +74,18 @@ const french = islamicLayout('fr');
 There are names in Arabic, Bengali, Dutch, English, French, German, Indonesian, Japanese, Malay, Persian, Spanish, Turkish and Urdu. Any other language gets the English ones.
 
 In Arabic, Persian and Urdu the keyboard runs from right to left. In those three, and in Bengali and Japanese, the bar has five more honorifics in place of ā, ḥ and the others.
+
+### Suggestions
+
+The keyboard knows about 120 prophets, angels, Companions and scholars by their names in the 13 languages. When you've just written one of them, it suggests the honorific for that person. A short form after the name, as in "Musa pbuh", is replaced by the Arabic. So is a phrase in other letters, like "inshallah".
+
+It never writes by itself, because many people are called Muhammad.
+
+To leave the suggestions out:
+
+```tsx
+const withoutSuggestions = { ...islamicLayout('en'), suggestions: undefined };
+```
 
 ### Your own keys
 
@@ -133,7 +147,7 @@ Add the package @tajwidi/expo-islamic-keyboard to this Expo app. It puts a bar w
 ## Where it doesn't work
 
 - **On Android and the web**, `IslamicKeyboard` renders nothing and the field keeps its usual keyboard. The texts are still there as data, in `islamicLayout('en')`, if you want to draw your own keys.
-- **In other apps**: it belongs to your app's text fields, and can't be chosen in WhatsApp or Mail.
+- **In other apps**: it belongs to your app's text fields, and can't be chosen in WhatsApp or Mail. That takes a keyboard extension. If your app has one with the same keys, put its `PrimaryLanguage` into the layout as `extensionLanguage`, and the bar goes while that keyboard is open.
 - **In fields that aren't a React Native `TextInput`**, such as a SwiftUI field from `@expo/ui` or an editor in a web view.
 - **Together with a toolbar of your own**: iOS gives a field one accessory view, so a field with your `InputAccessoryView` can't have this bar too.
 
@@ -145,7 +159,7 @@ We built it with Expo SDK 58 and tried it on iOS 26.5, in the iPhone and iPad si
 
 ## Privacy
 
-The keyboard doesn't store or send what people type. It looks at the characters just before the caret, to know whether ﷺ needs a space and whether ā should be a capital. There is no network code in the package.
+The keyboard doesn't store or send what people type. It looks at the words just before the caret, to know which name was written, whether ﷺ needs a space and whether ā should be a capital. There is no network code in the package.
 
 It's a view inside your app, so nobody has to add it in Settings or allow it full access, as with a keyboard from the App Store.
 

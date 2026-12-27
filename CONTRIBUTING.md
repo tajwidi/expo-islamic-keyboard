@@ -26,6 +26,12 @@ If you don't write code, [open an issue](https://github.com/tajwidi/expo-islamic
 
 The names on the keys are in [`src/names.ts`](src/names.ts), in 13 languages. Not every language has been read by a native speaker yet, so corrections are welcome, and so are new languages. The page names stand side by side on the bar: keep them to one short word.
 
+## Add a name
+
+The names it knows are in [`src/people.ts`](src/people.ts), each under the honorific that is said after it. One spelling is enough for all that differ only in capitals, accents, hyphens or apostrophes. A name that is also a common word or first name in one of the 13 languages only counts with what goes before it, like "Prophet Job" or "Imam Muslim".
+
+For someone new, name a book that says which honorific goes with them. Then run `npm run sources` and `npm test`.
+
 ## Change the code
 
 You need a Mac with Xcode 26 and Node 22 or later.

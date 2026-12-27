@@ -1,8 +1,9 @@
-// Writes SOURCES.md from src/texts.ts: `npm run sources`.
+// Writes SOURCES.md from src/texts.ts and src/people.ts: `npm run sources`.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { names } from '../src/names';
+import { people } from '../src/people';
 import { honorifics, phrases, sources, type Honorific, type Phrase } from '../src/texts';
 
 const NOTES: Partial<Record<keyof typeof honorifics, string>> = {
@@ -29,11 +30,21 @@ function table(texts: readonly (Honorific | Phrase)[]): string {
   ].join('\n');
 }
 
+function known(): string {
+  const rows = Object.entries(people).map(([latin, everyone]) => {
+    const list = everyone.map(
+      ({ who, wikidata }) => `[${who}](https://www.wikidata.org/wiki/${wikidata[0]})`
+    );
+    return `| ${latin} | ${list.join(', ')} |`;
+  });
+  return ['| It suggests | After |', '| :--- | :--- |', ...rows].join('\n');
+}
+
 export const markdown = `# Sources
 
-<!-- Written by \`npm run sources\` from src/texts.ts. Don’t edit it here. -->
+<!-- Written by \`npm run sources\` from src/texts.ts and src/people.ts. Don’t edit it here. -->
 
-Every text on the keyboard, what it means, and where it was taken from. The Arabic was copied, never typed: the honorifics from the books named here or from Unicode’s own signs, the phrases from _Ḥiṣn al-Muslim_. If you find a mistake, please [open an issue](https://github.com/tajwidi/expo-islamic-keyboard/issues/new?template=text.yml).
+Every text on the keyboard, what it means, and where it was taken from. At the end stands [whose names it knows](#names). The Arabic was copied, never typed: the honorifics from the books named here or from Unicode’s own signs, the phrases from _Ḥiṣn al-Muslim_. If you find a mistake, please [open an issue](https://github.com/tajwidi/expo-islamic-keyboard/issues/new?template=text.yml).
 
 ${Object.entries(honorifics)
   .map(([group, texts]) => {
@@ -49,6 +60,14 @@ ${Object.entries(honorifics)
 ${table(phrases)}
 
 The numbers are those of [OpenDua](https://opendua.org), whose edition of _Ḥiṣn al-Muslim_ the phrases were taken from. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for its licence.
+
+## Names
+
+When one of these names has just been written, the keyboard suggests what is said after it. Which honorific goes with whom follows ${link('nawawi-656')}. A Companion whose father was one too gets _raḍiya llāhu ʿanhumā_, for both of them. For Maryam, al-Nawawī prefers _raḍiya llāhu ʿanhā_ and writes that _ʿalayhā s-salām_ is fine too.
+
+${known()}
+
+[src/people.ts](src/people.ts) has every spelling. Those in Arabic, Persian, Urdu, Bengali and Japanese are from [Wikidata](https://www.wikidata.org), where each link leads.
 `;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
